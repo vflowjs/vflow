@@ -35,6 +35,7 @@
     "@angular/platform-browser": "catalog:libs",
     "@angular/platform-server": "catalog:libs",
     "@vitest/browser": "catalog:libs",
+    "@vitest/browser-playwright": "catalog:libs",
     "@vitest/coverage-v8": "catalog:libs",
     "happy-dom": "catalog:libs",
     "jsdom": "catalog:libs",

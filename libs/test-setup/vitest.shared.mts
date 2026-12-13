@@ -1,5 +1,5 @@
-/// <reference types="@vitest/browser/providers/playwright" />
 import angular from '@analogjs/vite-plugin-angular';
+import { playwright } from '@vitest/browser-playwright';
 import { readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
@@ -57,7 +57,7 @@ export function defineAngularTestConfig(projectRoot: string, include: string[]):
       },
       browser: {
         enabled: true,
-        provider: 'playwright',
+        provider: playwright(),
         headless: true,
         screenshotFailures: false,
         instances: [{ browser: 'chromium' }],
