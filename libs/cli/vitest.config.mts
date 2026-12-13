@@ -10,6 +10,8 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.spec.ts'],
     restoreMocks: true,
+    // Since Vitest 4 restoreMocks leaves vi.fn() mocks, such as the mocked prompt, with their calls and implementation.
+    mockReset: true,
     // The library generator of @nx/angular downloads its formatter the first time it runs after an install.
     testTimeout: 30_000,
     unstubEnvs: true,
