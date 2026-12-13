@@ -50,6 +50,8 @@ interface Stat {
   value: string;
   label: string;
   link: string;
+  /** The analytics event of a click on the link. */
+  event: string;
 }
 
 const INSTALL_COMMAND = 'npm i ngx-vflow';
@@ -194,12 +196,12 @@ export class LandingComponent {
 
   /** The band under the hero; a number that could not be loaded is not shown. */
   protected readonly stats = computed<Stat[]>(() => {
-    const loaded = (value: string | null | undefined, label: string, link: string): Stat[] =>
-      value === null ? [] : [{ value: value ?? LOADING, label, link }];
+    const loaded = (value: string | null | undefined, label: string, link: string, event: string): Stat[] =>
+      value === null ? [] : [{ value: value ?? LOADING, label, link, event }];
 
     return [
-      ...loaded(this.downloads(), 'Downloads a month', 'https://www.npmjs.com/package/ngx-vflow'),
-      ...loaded(this.stars(), 'GitHub stars', 'https://github.com/vflowjs/vflow'),
+      ...loaded(this.downloads(), 'Downloads a month', 'https://www.npmjs.com/package/ngx-vflow', 'npm'),
+      ...loaded(this.stars(), 'GitHub stars', 'https://github.com/vflowjs/vflow', 'github'),
     ];
   });
   protected readonly copyLabel = signal('Copy');

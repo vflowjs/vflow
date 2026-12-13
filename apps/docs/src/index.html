@@ -43,6 +43,14 @@
       })();
     </script>
 
+    <!-- Cookieless analytics; it counts router navigations by itself and reads `data-umami-event` on clicks. Only the
+         production domain is counted, so local serves and e2e runs stay out. -->
+    <script
+      defer
+      src="https://cloud.umami.is/script.js"
+      data-website-id="8dbb3150-96f5-4be7-9156-eba60a08b991"
+      data-domains="www.ngx-vflow.org"></script>
+
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
