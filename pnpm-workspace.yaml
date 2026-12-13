@@ -29,7 +29,7 @@ catalogs:
     'rxjs': ~7.8.0
     'typescript': ~5.8.3
     'vite': ^7.3.7
-    'vitest': ~3.2.4
+    'vitest': ~4.1.11
     'zone.js': ^0.15.1
 
 # The packages that extend the core compile against the built core, like an application that installs it.
