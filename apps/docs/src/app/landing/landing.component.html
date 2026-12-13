@@ -6,11 +6,11 @@
   Text sizes are in rem, so the page follows the font size the reader has set in the browser.
 -->
 <div class="font-doc text-[1.0625rem] leading-[1.6] text-doc-text [--lp-gutter:24px] max-[640px]:[--lp-gutter:16px]">
-  <!-- The way in, at the top of the page and again at its end. -->
+  <!-- The way in, at the top of the page and again at its end. In one column it is centered, like the copy around it. -->
   <ng-template #actions>
     <!-- The buttons set the width of this block, and the install box takes it: the two end at the same edge. -->
     <div class="grid w-fit max-w-full gap-6 *:min-w-0">
-      <div class="flex flex-wrap gap-3">
+      <div class="flex flex-wrap gap-3 max-[900px]:justify-center">
         <a
           class="inline-flex h-11 items-center rounded-lg border border-brand-deep bg-brand-deep px-5 text-[0.95rem] font-semibold text-white no-underline transition-colors duration-150 hover:border-brand-ink hover:bg-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-brand-pale dark:bg-brand-pale dark:text-brand-ink dark:hover:border-white dark:hover:bg-white"
           routerLink="/docs/getting-started/quickstart"
@@ -58,7 +58,7 @@
         are as wide as their longest line by default; `*:min-w-0` lets them shrink to the column.
       -->
       <div
-        class="pointer-events-auto -mx-6 my-10 grid gap-6 rounded-3xl bg-doc-base-0/55 p-6 backdrop-blur-[6px] *:min-w-0 max-[900px]:mt-6 max-[900px]:mb-0 max-[600px]:-mx-3 max-[600px]:p-3">
+        class="pointer-events-auto -mx-6 my-10 grid gap-6 rounded-3xl bg-doc-base-0/55 p-6 backdrop-blur-[6px] *:min-w-0 max-[900px]:mt-6 max-[900px]:justify-items-center max-[900px]:text-center max-[900px]:mb-0 max-[600px]:-mx-3 max-[600px]:p-3">
         <h1
           class="m-0 text-[clamp(2.5rem,5.2vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance text-doc-heading">
           Connect your components
@@ -288,13 +288,14 @@
     the columns of the page. The section is the one with half as much room again above and below.
   -->
   <section class="border-b border-b-doc-border">
-    <div class="landing-width grid gap-y-[clamp(28px,4vw,44px)] py-[clamp(84px,10.5vw,144px)]">
+    <div
+      class="landing-width grid gap-y-[clamp(28px,4vw,44px)] py-[clamp(84px,10.5vw,144px)] max-[900px]:justify-items-center max-[900px]:text-center">
       <h2
         class="m-0 text-[clamp(2.5rem,5.2vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.04em] text-balance text-doc-heading">
         Build your first flow
       </h2>
       <div
-        class="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-x-[clamp(32px,5vw,64px)] gap-y-8 max-[900px]:grid-cols-1">
+        class="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start gap-x-[clamp(32px,5vw,64px)] gap-y-8 max-[900px]:grid-cols-1 max-[900px]:justify-items-center">
         <p class="m-0 max-w-[26rem] text-[1.15rem] leading-[1.5] text-pretty text-doc-muted">
           The quickstart takes about ten minutes: three nodes, an edge between two of them and handles that connect the
           rest.
