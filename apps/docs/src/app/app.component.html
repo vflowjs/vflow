@@ -61,12 +61,22 @@
   }
 
   <!--
-    The navbar hides its center slot on narrow screens; the same tabs then sit above the page. On a phone they are packed
-    tighter, so all five fit across 375px; narrower, the strip scrolls.
+    The navbar hides its center slot on narrow screens; the same tabs then sit above the page, right under the navbar
+    and across the whole content: the margins take back NgDoc's padding around a page, 24px, and 20px above and 16px
+    at the sides of a section page on a phone; the landing has none. The text of the outer tabs keeps the edges of the
+    page's content. On a phone the tabs are packed tighter and spread across the strip; narrower than all five, it
+    scrolls.
   -->
   <nav
-    class="hidden items-center gap-1 overflow-x-auto border-b border-b-doc-border px-4 py-1 [@media(width<=1024px)]:flex [@media(width<=520px)]:gap-0 [@media(width<=520px)]:px-2"
-    aria-label="Sections">
+    class="hidden items-center gap-1 overflow-x-auto border-b border-b-doc-border py-1 [@media(width<=1024px)]:flex [@media(width<=520px)]:justify-between [@media(width<=520px)]:gap-0"
+    aria-label="Sections"
+    [class]="
+      !activeTab()
+        ? 'px-3 max-[641px]:px-1 max-[521px]:px-2.5'
+        : section()
+          ? '-mx-6 -mt-6 mb-6 px-3 max-[641px]:-mx-4 max-[641px]:-mt-5 max-[641px]:mb-5 max-[641px]:px-1 max-[521px]:px-2.5'
+          : '-mx-6 -mt-6 mb-6 px-3 max-[521px]:px-4.5'
+    ">
     @for (tab of tabs; track tab.id) {
       <a
         class="rounded-md px-3 py-3 [@media(width<=520px)]:px-1.5 text-(length:--ng-doc-text-sm-size) leading-5 font-medium whitespace-nowrap text-doc-muted no-underline hover:bg-doc-base-1 hover:text-doc-heading focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-doc-primary aria-[current=page]:bg-doc-base-2 aria-[current=page]:text-doc-heading"

@@ -143,7 +143,7 @@ const GLOW_OFFSET = 40;
       <ng-template let-ctx vNode [vNodeOf]="nodes">
         @let data = ctx.data();
         @if (data.kind === 'color') {
-          <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing" [class]="compact ? 'w-40' : 'w-44'">
+          <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing w-44">
             <header vuiNodeHeader class="py-vui-2">
               <span vuiTitle>{{ data.title }}</span>
               <span vuiMeta class="font-doc-mono">{{ data.color }}</span>
@@ -174,7 +174,7 @@ const GLOW_OFFSET = 40;
             <span vuiHandle handleType="source" position="right" [vuiHandleConnected]="feeds().has(ctx.node.id)"></span>
           </article>
         } @else if (data.kind === 'angle') {
-          <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing" [class]="compact ? 'w-40' : 'w-44'">
+          <article vuiNode class="cursor-grab text-[13px] active:cursor-grabbing w-44">
             <header vuiNodeHeader class="items-center py-vui-2">
               <span vuiTitle>Angle</span>
               <span vuiMeta class="tabular-nums">{{ readout(data.angle) }}°</span>
@@ -341,7 +341,7 @@ export class HeroFlowComponent {
     },
     {
       id: 'gradient',
-      point: { x: COMPACT ? 198 : 296, y: COMPACT ? 28 : 4 },
+      point: { x: COMPACT ? 214 : 296, y: COMPACT ? 28 : 4 },
       data: { kind: 'gradient' },
     },
   ]);
