@@ -436,6 +436,23 @@ describe('CSS viewport virtualization', () => {
       );
     });
 
+    it('is shown when it is hidden and comes back within one frame, which ResizeObserver never sees', async () => {
+      // Frames between the hide and the show let ResizeObserver see the node without a box.
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      await frame();
+      await frame();
+      await moveViewport(0);
+      await expect.poll(() => host.hasAttribute('data-v-pending')).toBe(false);
+
+      flow.setViewport({ x: 1000, y: 0, zoom: 1 });
+      fixture.detectChanges();
+      expect(display(host)).toBe('none');
+      flow.setViewport({ x: 0, y: 0, zoom: 1 });
+      fixture.detectChanges();
+
+      await expect.poll(() => host.hasAttribute('data-v-pending')).toBe(false);
+    });
+
     it('keeps its component, its elements and the unsaved input when it comes back', async () => {
       await moveViewport(0);
 
