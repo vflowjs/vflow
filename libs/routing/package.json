@@ -1,6 +1,6 @@
 {
   "name": "@vflow/routing",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Obstacle-avoiding edge routing for ngx-vflow",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/",
