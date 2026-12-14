@@ -33,6 +33,9 @@ export class NodeHandlesControllerDirective {
   constructor() {
     effect(() => {
       const handles = this.model().handles();
+      // A culled node is not measured. A node that comes back has its handles reset and is measured here: a hide
+      // shorter than a frame never reaches ResizeObserver.
+      if (this.model().culled()) return;
       untracked(() => {
         this.updateObservedElements(handles);
         this.scheduleSync();
