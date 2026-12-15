@@ -4,7 +4,7 @@
   "description": "Parent nodes that grow around their children for ngx-vflow",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/",
-  "author": "Artem Mangilev",
+  "author": "Artem Mangilev <artmnglv@gmail.com>",
   "keywords": [
     "angular",
     "ngx-vflow",

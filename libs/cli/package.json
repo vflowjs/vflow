@@ -4,7 +4,7 @@
   "description": "Copies the vflow UI parts into an Angular workspace and points coding agents at the ngx-vflow docs",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/packages/cli",
-  "author": "Artem Mangilev",
+  "author": "Artem Mangilev <artmnglv@gmail.com>",
   "keywords": [
     "angular",
     "ngx-vflow",

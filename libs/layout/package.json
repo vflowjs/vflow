@@ -4,7 +4,7 @@
   "description": "Automatic layouts for ngx-vflow: a layout contract, a host that applies positions, and adapters",
   "license": "MIT",
   "homepage": "https://www.ngx-vflow.org/",
-  "author": "Artem Mangilev",
+  "author": "Artem Mangilev <artmnglv@gmail.com>",
   "keywords": [
     "angular",
     "ngx-vflow",
