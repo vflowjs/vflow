@@ -167,17 +167,21 @@ export class DocsDemoBar {}
  * The frame of a demo with controls: an optional `docsDemoBar` and, under it, the stage with the flow. The stage is
  * positioned, so an overlay outside the flow, such as a palette, can sit in a corner of it with `absolute`.
  *
- * In a demo pane of the docs the frame fills the pane. `framed` draws the card itself, for a demo that is shown
- * without a pane; its stage then takes the height of its content, so give the flow a sized parent.
+ * The frame fills a parent that has a height, as a demo pane of the docs and the page of the playground do. `framed`
+ * draws the card itself, for a demo that is shown without a pane: there nothing gives it a height, so its stage takes
+ * the height of its content. Give the flow a parent with `grid h-full` and the least height of the demo (`min-h-80`):
+ * the demo is that tall on its page, and fills the playground.
  */
 @Component({
   selector: 'docs-demo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'flex flex-col w-full min-h-0 bg-canvas text-vui-foreground',
-    // In a pane the button that opens the demo full screen sits in the top right corner, over the bar.
+    // The border of the frame is inside its size: at the full size of its parent it does not overflow it.
+    class: 'box-border flex flex-col w-full h-full min-h-0 bg-canvas text-vui-foreground',
+    // In a pane the buttons that open the demo full screen and in the playground sit in the top right corner, over
+    // the bar.
     '[class]':
-      "framed() ? 'rounded-[14px] border border-solid border-vui-border overflow-hidden' : 'h-full [&>[docsDemoBar]]:pe-12'",
+      "framed() ? 'rounded-[14px] border border-solid border-vui-border overflow-hidden' : '[&>[docsDemoBar]]:pe-21'",
   },
   template: `
     <ng-content select="[docsDemoBar]" />

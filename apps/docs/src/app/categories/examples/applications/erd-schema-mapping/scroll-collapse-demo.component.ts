@@ -36,12 +36,12 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
   ],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'block h-full' },
   template: `
     <docs-demo framed role="region" aria-label="Scroll and collapse demo">
       <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.57 of its width)
            plus a band above and below it for the viewport controls. -->
-      <div class="h-105 max-sm:h-[calc((100vw-4rem)*0.57+9rem)]">
+      <div class="grid h-full min-h-105 max-sm:min-h-[calc((100vw-4rem)*0.57+9rem)]">
         <vflow
           #flow
           [nodes]="nodes"

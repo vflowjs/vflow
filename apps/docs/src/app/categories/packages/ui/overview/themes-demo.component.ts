@@ -11,7 +11,7 @@ import { createEdges, createNodes, Vflow } from 'ngx-vflow';
 @Component({
   imports: [DocsKit, Vflow, Vui],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'block h-full' },
   template: `
     <docs-demo framed>
       <div docsDemoBar>
@@ -21,7 +21,10 @@ import { createEdges, createNodes, Vflow } from 'ngx-vflow';
         </label>
       </div>
 
-      <div class="h-60 bg-canvas" data-testid="editor" [attr.data-vui-theme]="dark() ? 'dark' : 'light'">
+      <div
+        class="grid h-full min-h-60 bg-canvas"
+        data-testid="editor"
+        [attr.data-vui-theme]="dark() ? 'dark' : 'light'">
         <vflow
           #flow
           [nodes]="nodes"
