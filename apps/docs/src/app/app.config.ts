@@ -48,6 +48,13 @@ export const appConfig: ApplicationConfig = {
           path: 'playground',
           title: 'Playground — vflow',
           loadComponent: () => import('./playground/playground.component').then((m) => m.PlaygroundComponent),
+          // The page of the playground is cross-origin isolated, and a document stays so for as long as it lives: a
+          // page the router opened in it would not show a picture of another site. So the next page loads anew. The
+          // guard never answers: after a "no" the router writes the address it knows over the current one, and that
+          // one has no fragment, which is where the edited code is kept for the way back.
+          canDeactivate: [
+            (_component, _route, _state, next) => (location.assign(next.url), new Promise<boolean>(() => {})),
+          ],
         },
         // A section has no page of its own: its address opens the first page of the section.
         ...SECTION_TABS.filter((tab) => tab.id !== 'showcase').map((tab) => ({

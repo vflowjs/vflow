@@ -45,13 +45,16 @@
 
     <!-- Cookieless analytics; it counts router navigations by itself and reads `data-umami-event` on clicks. Only the
          production domain is counted, so local serves and e2e runs stay out. `crossorigin` loads it with CORS, which
-         the cross-origin isolated page of the playground requires of a script of another origin. -->
+         the cross-origin isolated page of the playground requires of a script of another origin. The fragment of an
+         address is left out: the playground keeps the edited code there, and every change of it would be sent, code
+         and all, as one more view of the page. -->
     <script
       defer
       crossorigin="anonymous"
       src="https://cloud.umami.is/script.js"
       data-website-id="8dbb3150-96f5-4be7-9156-eba60a08b991"
-      data-domains="www.ngx-vflow.org"></script>
+      data-domains="www.ngx-vflow.org"
+      data-exclude-hash="true"></script>
 
     <script type="application/ld+json">
       {

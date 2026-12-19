@@ -21,6 +21,14 @@ test('a demo opens in the playground, on a page the service worker isolates', as
   await expect(file('notes.json')).toHaveAttribute('aria-current', 'true');
   await expect(page).toHaveURL(/#[\w-]+$/);
 
+  // The rest of the site shows pictures of other sites, which an isolated page refuses: leaving loads a page anew.
+  // The way back brings the changes with it.
+  await page.getByRole('link', { name: 'vflow, home' }).click();
+  await page.waitForURL(/\/$/);
+  expect(await page.evaluate(() => crossOriginIsolated)).toBe(false);
+  await page.goBack();
+  await expect(file('notes.json')).toBeVisible();
+
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(file('notes.json')).toHaveCount(0);
   await expect(page).not.toHaveURL(/#/);
