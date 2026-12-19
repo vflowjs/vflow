@@ -8,3 +8,7 @@ dist
 apps/docs/libs
 # The shell of the docs application is a plain HTML document, not an Angular template
 apps/docs/src/index.html
+# The files of the project the playground runs for a demo: its page is a plain HTML document too
+apps/docs/src/app/playground/template
+# The service worker of the playground: no override lints plain JavaScript
+apps/docs/src/playground-sw.js

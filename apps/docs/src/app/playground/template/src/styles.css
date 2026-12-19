@@ -1,0 +1,25 @@
+/*
+ * Tailwind without its reset, as on the documentation site, then the vflow UI theme (`npx @vflow/cli ui` copies it
+ * and the parts in `src/ui` into an application) and what the demos share.
+ */
+@layer theme, base, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './ui/vflow-ui.css';
+@import './demo.css';
+
+/* A demo that fills its parent fills the window. */
+html,
+body,
+app-root {
+  display: block;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--vui-background);
+  color: var(--vui-foreground);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}

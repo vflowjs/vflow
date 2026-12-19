@@ -18,6 +18,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["start", "--configuration", "production", "--port", "4300"],
       "port": 4300
+    },
+    {
+      "name": "docs-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["apps/docs/scripts/preview.mjs"],
+      "port": 4300
     }
   ]
 }

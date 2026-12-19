@@ -13,6 +13,7 @@ import {
 } from '@ng-doc/app';
 import { NG_DOC_ROUTING, provideNgDocContext } from '@ng-doc/generated';
 import { NG_REQUEST_BASE_PATH } from '@ng-doc/ui-kit/tokens';
+import { playgroundLinkProcessor } from './playground/playground-link.component';
 import { LazyHighlighterService } from './shell/lazy-highlighter.service';
 import { SECTION_TABS } from './shell/sections';
 
@@ -24,7 +25,8 @@ export const appConfig: ApplicationConfig = {
     provideNgDocContext(),
     provideSearchEngine(NgDocDefaultSearchEngine),
     providePageSkeleton(NG_DOC_DEFAULT_PAGE_SKELETON),
-    provideMainPageProcessor(NG_DOC_DEFAULT_PAGE_PROCESSORS),
+    // The link that opens a demo in the playground, before NgDoc replaces the element that names the demo.
+    provideMainPageProcessor([playgroundLinkProcessor, ...NG_DOC_DEFAULT_PAGE_PROCESSORS]),
     provideHttpClient(),
     // NgDoc asks for its JSON with '/' on the server and '' in the browser: the URLs differ, so the browser misses the
     // response the prerender carried over, and the API list empties while it loads again. One base for both.
@@ -41,6 +43,11 @@ export const appConfig: ApplicationConfig = {
           path: 'showcase',
           title: 'Showcase — vflow',
           loadComponent: () => import('./showcase/showcase.component').then((m) => m.ShowcaseComponent),
+        },
+        {
+          path: 'playground',
+          title: 'Playground — vflow',
+          loadComponent: () => import('./playground/playground.component').then((m) => m.PlaygroundComponent),
         },
         // A section has no page of its own: its address opens the first page of the section.
         ...SECTION_TABS.filter((tab) => tab.id !== 'showcase').map((tab) => ({
