@@ -2,6 +2,11 @@
 // The project the playground runs for a demo: the files of `template/`, what every demo shares (`@docs/shared`, the
 // `@vflow/ui` parts, `demo.css`) and the demo itself with the files it imports. All of it is the source of the docs,
 // read at build time, so a demo in the playground is the demo of its page.
+//
+// `template/package.json` lists every package a demo may import, and `template/package-lock.json` pins them all: one
+// set of packages for every demo, so the playground installs without asking the registry what to install and keeps
+// what it installed for the next demo. After a change of the manifest, or to move to a new release of the libraries,
+// run `npm install --package-lock-only` in `template/`.
 import demoCss from '../../demo.css?raw';
 
 /** Sources by path, with the `from` at the start of each path replaced by `to`. */
@@ -39,23 +44,6 @@ const COMMON: Record<string, string> = {
     'src/ui/',
   ),
   'src/demo.css': demoCss,
-};
-
-const LAYOUT = { '@vflow/layout': '^3.0.1' };
-
-/**
- * What a demo may import beyond the packages of `template/package.json`: the packages to install, by the import. Only
- * what a demo imports is installed, since the browser downloads every package.
- */
-export const EXTRAS: Record<string, Record<string, string>> = {
-  '@vflow/routing': { '@vflow/routing': '^3.0.1' },
-  '@vflow/auto-size': { '@vflow/auto-size': '^3.0.1' },
-  '@vflow/layout': LAYOUT,
-  '@vflow/layout/dagre': { ...LAYOUT, '@dagrejs/dagre': '^3.1.3' },
-  '@vflow/layout/elk': { ...LAYOUT, elkjs: '^0.9.3' },
-  '@vflow/layout/d3-hierarchy': { ...LAYOUT, 'd3-hierarchy': '^3.1.3' },
-  '@vflow/layout/d3-force': { ...LAYOUT, 'd3-force': '^3.0.0' },
-  'ngx-drag-drop': { 'ngx-drag-drop': '^22.1.0' },
 };
 
 /** The specifiers a file imports: relative ones (`./`, `../`) or the ones of packages. */
@@ -108,17 +96,11 @@ export function demoProject(id: string): Project {
   }
   const placed = (file: string) => `src/app/${file.slice(root.length)}`;
 
-  const manifest = JSON.parse(COMMON['package.json']);
-  for (const code of sources.values()) {
-    for (const specifier of imports(code, false)) Object.assign(manifest.dependencies, EXTRAS[specifier]);
-  }
-
   return {
     entry: placed(queue[0]),
     files: {
       ...COMMON,
       ...Object.fromEntries([...sources].map(([file, code]) => [placed(file), code])),
-      'package.json': `${JSON.stringify(manifest, null, 2)}\n`,
       // The demo is rendered as its page renders it, through an outlet: a demo may have a selector or none.
       'src/main.ts': `import { NgComponentOutlet } from '@angular/common';
 import { Component, provideZonelessChangeDetection } from '@angular/core';
@@ -146,7 +128,7 @@ bootstrapApplication(AppComponent, { providers: [provideZonelessChangeDetection(
 // CompressionStream format without a header or a checksum, so the shortest of the three; base64url needs no escaping.
 
 /** Files as the fragment of an address. */
-export async function encodeFiles(files: Record<string, string>): Promise<string> {
+export async function encodeFiles(files: Record<string, string | null>): Promise<string> {
   const stream = new Response(JSON.stringify(files)).body!.pipeThrough(new CompressionStream('deflate-raw'));
   const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
   const base64 = btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
@@ -155,7 +137,7 @@ export async function encodeFiles(files: Record<string, string>): Promise<string
 }
 
 /** The files of a fragment written by `encodeFiles()`. Rejects for anything else. */
-export async function decodeFiles(fragment: string): Promise<Record<string, string>> {
+export async function decodeFiles(fragment: string): Promise<Record<string, string | null>> {
   const bytes = Uint8Array.from(atob(fragment.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0));
   const stream = new Response(bytes).body!.pipeThrough(new DecompressionStream('deflate-raw'));
 

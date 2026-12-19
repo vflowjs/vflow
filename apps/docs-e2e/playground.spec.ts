@@ -8,9 +8,22 @@ test('a demo opens in the playground, on a page the service worker isolates', as
   // The frame is not the patched `page.goto`, which waits for a flow: the flow of the playground is in a frame, and
   // comes after the packages are installed. The page loads twice: the second time through the service worker.
   await page.mainFrame().goto((await link.getAttribute('href'))!);
-  await expect(page.getByRole('button', { name: 'curves-demo.component.ts' })).toHaveAttribute('aria-current', 'true');
+  const file = (name: string) => page.getByRole('button', { name, exact: true });
+  await expect(file('curves-demo.component.ts')).toHaveAttribute('aria-current', 'true');
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true);
   await expect(page.getByRole('status')).toContainText('Installing the packages');
+  await expect(page.getByRole('region', { name: 'Terminal' })).toContainText('npm install');
+
+  // A file made in the tree opens in the editor and is kept in the address, as every change is.
+  await page.getByRole('button', { name: 'New file', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Name of the file' }).fill('notes.json');
+  await page.keyboard.press('Enter');
+  await expect(file('notes.json')).toHaveAttribute('aria-current', 'true');
+  await expect(page).toHaveURL(/#[\w-]+$/);
+
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(file('notes.json')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/#/);
 });
 
 test('the playground says what it is for without a demo', async ({ page }) => {

@@ -7,6 +7,8 @@ dist
 .nx
 .cache
 pnpm-lock.yaml
+# Written by npm for the project of the playground: its formatting is npm's
+apps/docs/src/app/playground/template/package-lock.json
 # Agent skills installed from their own repositories
 .agents
 # Copies of the built libraries and of the @vflow/ui sources
