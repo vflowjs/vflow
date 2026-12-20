@@ -85,13 +85,15 @@ export class PlaygroundLinkComponent {
 }
 
 /**
- * Puts the button before every demo of a page. It runs before the processors of NgDoc, which replace the element
+ * Puts the button before the demos of a page. It runs before the processors of NgDoc, which replace the element
  * that names the component.
  */
 export const playgroundLinkProcessor: NgDocPageProcessor<PlaygroundLinkComponent> = {
   component: PlaygroundLinkComponent,
   // The carousel of the blog post is a set of demos of the docs site itself, with its router and theme service.
-  selector: 'ng-doc-demo-pane, ng-doc-demo:not([componentName="ApplicationsCarouselComponent"])',
+  // The tokens are a table to read, with nothing to run.
+  selector:
+    'ng-doc-demo-pane, ng-doc-demo:not([componentName="ApplicationsCarouselComponent"]):not([componentName="TokensDemoComponent"])',
   nodeToReplace: (element, injector) => {
     const anchor = injector.get(Renderer2).createElement('div');
 

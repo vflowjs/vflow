@@ -41,9 +41,10 @@ const QUIET_PORT = `transition-[border-color,background-color,box-shadow,opacity
     <docs-demo framed role="region" aria-label="Scroll and collapse demo">
       <!-- On a phone the scene fits at its width, so the frame is as tall as the scene there (0.57 of its width)
            plus a band above and below it for the viewport controls. -->
-      <div class="grid h-full min-h-105 max-sm:min-h-[calc((100vw-4rem)*0.57+9rem)]">
+      <div class="flex h-full flex-col">
         <vflow
           #flow
+          class="min-h-0 grow basis-105 max-sm:basis-[calc((100vw-4rem)*0.57+9rem)]"
           [nodes]="nodes"
           [edges]="edges"
           [background]="background"

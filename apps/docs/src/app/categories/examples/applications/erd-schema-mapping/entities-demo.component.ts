@@ -78,8 +78,9 @@ const FRAME_GAP = 48;
       <!-- Tall enough for the two frames to fit at nearly their real size with a band under them for the viewport
            controls. On a phone the frame is as tall as the scene there (0.76 of its width) plus that band above and
            below. -->
-      <div class="grid h-full min-h-170 max-sm:min-h-[calc((100vw-4rem)*0.76+9rem)]">
+      <div class="flex h-full flex-col">
         <vflow
+          class="min-h-0 grow basis-170 max-sm:basis-[calc((100vw-4rem)*0.76+9rem)]"
           [nodes]="nodes"
           [edges]="edges()"
           [background]="background"

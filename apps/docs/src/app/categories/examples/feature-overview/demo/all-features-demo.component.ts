@@ -19,49 +19,54 @@ import { GroupData } from './components/group-node.component';
 import { FlowStoreService } from './services/flow-store.service';
 
 @Component({
-  template: `<vflow
-    #flow
-    [nodes]="store.nodes()"
-    [edges]="store.edges()"
-    [background]="background"
-    [alignmentHelper]="true"
-    [connection]="connection"
-    [parentsBelowEdges]="true"
-    (connect)="store.connect($event)"
-    (reconnect)="store.reconnect($event)"
-    (deleteRequest)="store.remove($event)"
-    (componentNodeEvent)="handleNodeEvent($event)"
-    (componentEdgeEvent)="handleEdgeEvent($event)"
-    (initialized)="flow.fitView({ maxZoom: 1 })">
-    <!-- Every node is a component, and so is the edge with a button; this template draws the other edges. -->
-    <ng-template let-ctx vEdge [vEdgeOf]="store.edges()">
-      @let data = ctx.data();
+  template: `
+    <!-- Tall enough for the scene at full size, with its lower corners left free for the controls and the minimap. -->
+    <div class="flex h-full flex-col">
+      <vflow
+        #flow
+        class="min-h-0 grow basis-130"
+        [nodes]="store.nodes()"
+        [edges]="store.edges()"
+        [background]="background"
+        [alignmentHelper]="true"
+        [connection]="connection"
+        [parentsBelowEdges]="true"
+        (connect)="store.connect($event)"
+        (reconnect)="store.reconnect($event)"
+        (deleteRequest)="store.remove($event)"
+        (componentNodeEvent)="handleNodeEvent($event)"
+        (componentEdgeEvent)="handleEdgeEvent($event)"
+        (initialized)="flow.fitView({ maxZoom: 1 })">
+        <!-- Every node is a component, and so is the edge with a button; this template draws the other edges. -->
+        <ng-template let-ctx vEdge [vEdgeOf]="store.edges()">
+          @let data = ctx.data();
 
-      <svg:g>
-        <svg:path vuiEdge [attr.stroke-dasharray]="data.animated ? '8 4' : null">
-          @if (data.animated && motion) {
-            <!-- The dashes move by one dash and one gap, so the loop has no seam. -->
-            <svg:animate attributeName="stroke-dashoffset" values="0;-12" dur="1s" repeatCount="indefinite" />
+          <svg:g>
+            <svg:path vuiEdge [attr.stroke-dasharray]="data.animated ? '8 4' : null">
+              @if (data.animated && motion) {
+                <!-- The dashes move by one dash and one gap, so the loop has no seam. -->
+                <svg:animate attributeName="stroke-dashoffset" values="0;-12" dur="1s" repeatCount="indefinite" />
+              }
+            </svg:path>
+          </svg:g>
+
+          @if (data.label; as label) {
+            <span *vEdgeLabel vuiEdgeLabel>{{ label }}</span>
           }
-        </svg:path>
-      </svg:g>
+        </ng-template>
 
-      @if (data.label; as label) {
-        <span *vEdgeLabel vuiEdgeLabel>{{ label }}</span>
-      }
-    </ng-template>
+        <!-- The notes are not nodes: a portal places each one at a point of the flow. -->
+        @for (note of notes; track note.number) {
+          <app-note *vPortal="note.point" [note]="note" />
+        }
 
-    <!-- The notes are not nodes: a portal places each one at a point of the flow. -->
-    @for (note of notes; track note.number) {
-      <app-note *vPortal="note.point" [note]="note" />
-    }
-
-    <v-minimap vPanel="bottom-right" [pannable]="true" [zoomable]="true" />
-    <vui-controls vPanel="bottom-left" />
-  </vflow>`,
-  // The page that shows the demo draws the frame; the demo brings its height: the scene at full size, with its lower
-  // corners left free for the controls and the minimap.
-  host: { class: 'block h-130 w-full' },
+        <v-minimap vPanel="bottom-right" [pannable]="true" [zoomable]="true" />
+        <vui-controls vPanel="bottom-left" />
+      </vflow>
+    </div>
+  `,
+  // The page that shows the demo draws the frame; the demo brings its height.
+  host: { class: 'block size-full' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Vflow, Vui, NoteComponent],
   providers: [

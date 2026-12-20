@@ -22,11 +22,12 @@ import { createEdges, createNodes, Vflow } from 'ngx-vflow';
       </div>
 
       <div
-        class="grid h-full min-h-60 bg-canvas"
+        class="flex h-full flex-col bg-canvas"
         data-testid="editor"
         [attr.data-vui-theme]="dark() ? 'dark' : 'light'">
         <vflow
           #flow
+          class="min-h-0 grow basis-60"
           [nodes]="nodes"
           [edges]="edges"
           [background]="background"

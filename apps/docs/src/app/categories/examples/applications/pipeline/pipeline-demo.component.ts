@@ -94,8 +94,9 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
       <!-- Tall enough for the scene to fit by its width on every docs layout, which leaves the palette and the
            viewport controls a free band above and below the nodes. On a phone the frame is as tall as the scene there
            (0.9 of its width) plus those bands. -->
-      <div class="grid h-full min-h-190 max-sm:min-h-[calc((100vw-4rem)*0.9+9rem)]">
+      <div class="flex h-full flex-col">
         <vflow
+          class="min-h-0 grow basis-190 max-sm:basis-[calc((100vw-4rem)*0.9+9rem)]"
           [nodes]="nodes()"
           [edges]="edges()"
           [background]="background"

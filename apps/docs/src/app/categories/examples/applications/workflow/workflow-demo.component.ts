@@ -76,9 +76,10 @@ const HOLD_MS = 1800;
       <!-- The scene is almost four times as wide as it is tall and fits by its width, which leaves a band above and
            below it for the viewport controls. On a phone the frame is as tall as the scene there (0.3 of its width)
            plus those bands. -->
-      <div class="grid h-full min-h-80 max-sm:min-h-[calc((100vw-4rem)*0.3+9rem)]">
+      <div class="flex h-full flex-col">
         <vflow
           #flow
+          class="min-h-0 grow basis-80 max-sm:basis-[calc((100vw-4rem)*0.3+9rem)]"
           [nodes]="nodes"
           [edges]="edges()"
           [background]="background"
