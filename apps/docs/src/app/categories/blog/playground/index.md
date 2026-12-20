@@ -129,28 +129,20 @@ On your first visit the page registers the worker and reloads once. After that i
 
 The worker only handles addresses that start with `/playground`, so the rest of the site never goes through it. The files
 of mimic need the headers too, so the build copies them from the npm package as they are, into `/playground-runtime/`.
-The page loads them from there:
+The page loads mimic from there by its address:
 
 ```ts
 const { Mimic } = await import(new URL('playground-runtime/mimic.js', document.baseURI).href);
 ```
 
-Mimic also has a Vite plugin, `mimic()`, which sends the headers from the dev server. If your host can send them in
-production too, use it and skip the worker and the copying. Here the worker does the job everywhere, so I didn't need the
-plugin.
+With a plain `import('@mimic-js/runtime')` Vite would bundle mimic and put its workers into `/assets/`, where the service
+worker doesn't reach them, and the container wouldn't start.
 
 ## Sharing without a backend
 
 Your edits have to live somewhere, and there is no database. So they live in the address: the playground compresses the
 files you changed and puts them after the `#`. Copy the link, and whoever opens it gets your version. Browsers don't send
 that part of the address to a server.
-
-## What doesn't work yet
-
-- **Safari.** A build in the container [fails there](https://github.com/mimic-js/mimic/issues/10), so the button is
-  hidden until that's fixed. It's also hidden on phones, where there's no room for an editor.
-- **The first start isn't instant.** Your browser installs an Angular project from npm, with the CLI and the compiler.
-- **Mimic is experimental.** It's still 0.x, so the API may change.
 
 If you want something like this for your own docs, take a look at [mimic](https://github.com/mimic-js/mimic) and at
 [the playground's source](https://github.com/vflowjs/vflow/tree/main/apps/docs/src/app/playground). And if a demo
