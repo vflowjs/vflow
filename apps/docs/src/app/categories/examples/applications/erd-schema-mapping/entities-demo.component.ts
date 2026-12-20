@@ -72,13 +72,13 @@ const FRAME_GAP = 48;
   providers: [provideVflow(withSceneSettings(), withAccessibility({ nodeLabel: schemaLabel }))],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'block h-full' },
   template: `
     <docs-demo framed role="region" aria-label="Entity relationships and field mapping demo">
       <!-- Tall enough for the two frames to fit at nearly their real size with a band under them for the viewport
            controls. On a phone the frame is as tall as the scene there (0.76 of its width) plus that band above and
            below. -->
-      <div class="h-170 max-sm:h-[calc((100vw-4rem)*0.76+9rem)]">
+      <div class="grid h-full min-h-170 max-sm:min-h-[calc((100vw-4rem)*0.76+9rem)]">
         <vflow
           [nodes]="nodes"
           [edges]="edges()"

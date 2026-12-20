@@ -45,6 +45,10 @@ export default ({ mode }) => {
           'src/favicon.svg',
           { glob: 'robots.txt', input: 'src/assets', output: '/' },
           'src/assets',
+          // The playground: the worker that isolates its page, and the runtime as its package ships it. Both start
+          // with `/playground`, the scope of the worker.
+          { glob: 'playground-sw.js', input: 'src', output: '/' },
+          { glob: '{mimic.js,assets/**}', input: 'node_modules/@mimic-js/runtime/dist', output: 'playground-runtime' },
           {
             glob: '**/*',
             input: 'node_modules/@ng-doc/ui-kit/assets',

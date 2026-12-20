@@ -70,12 +70,13 @@ const HOLD_MS = 1800;
   ],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block h-full' },
   template: `
     <docs-demo framed role="region" aria-label="Workflow automation demo">
       <!-- The scene is almost four times as wide as it is tall and fits by its width, which leaves a band above and
            below it for the viewport controls. On a phone the frame is as tall as the scene there (0.3 of its width)
            plus those bands. -->
-      <div class="h-80 max-sm:h-[calc((100vw-4rem)*0.3+9rem)]">
+      <div class="grid h-full min-h-80 max-sm:min-h-[calc((100vw-4rem)*0.3+9rem)]">
         <vflow
           #flow
           [nodes]="nodes"

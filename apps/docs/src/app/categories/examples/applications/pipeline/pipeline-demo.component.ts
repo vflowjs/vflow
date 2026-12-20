@@ -88,13 +88,13 @@ const KIND_COLOR: Record<LabData['kind'], string> = {
   ],
   imports: [Vflow, Vui, DocsKit, DemoIconComponent, PictureComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block' },
+  host: { class: 'block h-full' },
   template: `
     <docs-demo framed role="region" aria-label="Image lab demo">
       <!-- Tall enough for the scene to fit by its width on every docs layout, which leaves the palette and the
            viewport controls a free band above and below the nodes. On a phone the frame is as tall as the scene there
            (0.9 of its width) plus those bands. -->
-      <div class="h-190 max-sm:h-[calc((100vw-4rem)*0.9+9rem)]">
+      <div class="grid h-full min-h-190 max-sm:min-h-[calc((100vw-4rem)*0.9+9rem)]">
         <vflow
           [nodes]="nodes()"
           [edges]="edges()"

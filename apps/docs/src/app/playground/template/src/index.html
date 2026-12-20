@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>vflow playground</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // The theme of the operating system. In the playground, the page around the preview sets its own theme here.
+      document.documentElement.setAttribute(
+        'data-vui-theme',
+        matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+      );
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>
