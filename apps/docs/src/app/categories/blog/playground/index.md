@@ -22,7 +22,7 @@ Pages. Press the `</>` button in the corner of this demo, and it opens as a real
 {{ NgDocActions.demoPane("CurvesDemoComponent") }}
 
 The only thing it needs from outside is packages from the npm registry. This guide builds a small version of it in an
-Angular app. With another framework, the steps are the same.
+Angular app.
 
 ## What runs the code
 
