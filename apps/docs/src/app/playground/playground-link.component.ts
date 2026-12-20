@@ -1,3 +1,4 @@
+import { Platform } from '@angular/cdk/platform';
 import { Location } from '@angular/common';
 import {
   afterNextRender,
@@ -17,7 +18,7 @@ import { NgDocButtonIconComponent, NgDocTooltipDirective } from '@ng-doc/ui-kit'
  * The button of a demo that opens it in the playground. In a pane it sits beside the fullscreen button of the pane,
  * and looks like it; a demo of `docs-demo` keeps its bar clear of both. A demo without a pane has no corner that is
  * free in every demo, so there the button is a row of its own above the demo, at the right. A phone has no room for
- * the playground, and no button.
+ * the playground, and no button; nor has Safari, where a build in the container fails (mimic-js/mimic#10).
  */
 @Component({
   selector: 'app-playground-link',
@@ -33,7 +34,7 @@ import { NgDocButtonIconComponent, NgDocTooltipDirective } from '@ng-doc/ui-kit'
   //
   // The block renders the link with the first change detection, after the processors of the page have run: the link
   // processor of NgDoc takes every `a` that exists by then for a link of the page's text.
-  template: `@if (href(); as address) {
+  template: `@if (!safari && href(); as address) {
     <a
       ng-doc-button-icon
       target="_blank"
@@ -58,6 +59,8 @@ export class PlaygroundLinkComponent {
   readonly pane = input(false);
 
   protected readonly placed = signal(false);
+  /** Safari, and every browser of an iPhone or iPad, which are Safari inside. */
+  protected readonly safari = inject(Platform).SAFARI;
 
   /** The address of a page is its folder in `categories/`, where the playground finds the files of the demo. */
   private readonly page = inject(Location)
