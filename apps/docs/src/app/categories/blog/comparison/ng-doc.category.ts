@@ -4,7 +4,7 @@ import BlogCategory from '../ng-doc.category';
 const ComparisonCategory: NgDocCategory = {
   title: 'Comparison with other libraries',
   category: BlogCategory,
-  order: 2,
+  order: 3,
   expanded: true,
 };
 

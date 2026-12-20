@@ -33,6 +33,7 @@ const withoutFlow = new Set([
   '/showcase', // a list of projects
   '/playground', // runs the demo its address names; without one it says so
   '/blog/comparison/vflow-vs-foblex-flow',
+  '/blog/playground',
   '/docs/getting-started/configuration',
   '/docs/getting-started/migration',
   '/docs/getting-started/styling',
