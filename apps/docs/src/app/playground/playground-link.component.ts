@@ -17,15 +17,14 @@ import { NgDocButtonIconComponent, NgDocTooltipDirective } from '@ng-doc/ui-kit'
 /**
  * The button of a demo that opens it in the playground. In a pane it sits beside the fullscreen button of the pane,
  * and looks like it; a demo of `docs-demo` keeps its bar clear of both. A demo without a pane has no corner that is
- * free in every demo, so there the button is a row of its own above the demo, at the right. A phone has no room for
- * the playground, and no button; nor has Safari, where a build in the container fails (mimic-js/mimic#10).
+ * free in every demo, so there the button is a row of its own above the demo, at the right. Safari has no button:
+ * a build in the container fails there (mimic-js/mimic#10).
  */
 @Component({
   selector: 'app-playground-link',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgDocButtonIconComponent, NgDocTooltipDirective],
   host: {
-    class: 'max-md:hidden',
     // Hidden until it is in the pane: where the page puts it, before the pane, it would push the pane down.
     '[class]': "pane() ? (placed() ? 'absolute top-2 right-11' : 'hidden') : 'flex justify-end'",
   },

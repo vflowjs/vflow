@@ -163,7 +163,7 @@ export class PlaygroundIconComponent {
   },
   template: `
     @if (paths().length) {
-      <nav class="flex shrink-0 flex-col max-md:h-40 max-md:w-auto!" aria-label="Files" [style.width.px]="treeSize()">
+      <nav class="flex shrink-0 flex-col max-md:h-32 max-md:w-auto!" aria-label="Files" [style.width.px]="treeSize()">
         <header class="flex h-9 shrink-0 items-center border-b border-doc-border pr-2 pl-3">
           <span class="flex-1 text-xs font-semibold tracking-wider text-doc-muted uppercase">Files</span>
           <button
@@ -462,7 +462,11 @@ export class PlaygroundComponent {
 
   constructor() {
     // A server render has no container to start, and a page without a demo says so in the browser only.
-    afterNextRender(() => void this.start().catch((error) => this.status.set(error?.message ?? String(error))));
+    afterNextRender(() => {
+      // A narrow window stacks the panels: there the terminal starts closed and leaves its height to the editor.
+      this.terminalOpen.set(matchMedia('(min-width: 768px)').matches);
+      void this.start().catch((error) => this.status.set(error?.message ?? String(error)));
+    });
 
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.saving);
