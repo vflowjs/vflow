@@ -74,8 +74,9 @@ const LAYOUT = { inset: 16, header: 52, gap: 16, step: 8 };
     <docs-demo framed role="region" aria-label="Relationships and metrics map demo">
       <!-- The scene fits by its width; the height leaves a band below the metric for the viewport controls. On a
            phone the frame is as tall as the scene there (0.9 of its width) plus that band above and below. -->
-      <div class="grid h-full min-h-190 max-sm:min-h-[calc((100vw-4rem)*0.9+9rem)]">
+      <div class="flex h-full flex-col">
         <vflow
+          class="min-h-0 grow basis-190 max-sm:basis-[calc((100vw-4rem)*0.9+9rem)]"
           [nodes]="nodes"
           [edges]="edges()"
           [background]="background"

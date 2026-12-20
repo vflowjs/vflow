@@ -21,9 +21,10 @@ import { FlowStoreService } from './services/flow-store.service';
 @Component({
   template: `
     <!-- Tall enough for the scene at full size, with its lower corners left free for the controls and the minimap. -->
-    <div class="grid h-full min-h-130">
+    <div class="flex h-full flex-col">
       <vflow
         #flow
+        class="min-h-0 grow basis-130"
         [nodes]="store.nodes()"
         [edges]="store.edges()"
         [background]="background"
@@ -64,7 +65,7 @@ import { FlowStoreService } from './services/flow-store.service';
       </vflow>
     </div>
   `,
-  // The page that shows the demo draws the frame; the demo brings its least height.
+  // The page that shows the demo draws the frame; the demo brings its height.
   host: { class: 'block size-full' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Vflow, Vui, NoteComponent],

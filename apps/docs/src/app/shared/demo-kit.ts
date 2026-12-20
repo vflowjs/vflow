@@ -169,8 +169,9 @@ export class DocsDemoBar {}
  *
  * The frame fills a parent that has a height, as a demo pane of the docs and the page of the playground do. `framed`
  * draws the card itself, for a demo that is shown without a pane: there nothing gives it a height, so its stage takes
- * the height of its content. Give the flow a parent with `grid h-full` and the least height of the demo (`min-h-80`):
- * the demo is that tall on its page, and fills the playground.
+ * the height of its content. Give the flow a parent with `flex h-full flex-col`, and the flow itself `min-h-0 grow`
+ * with the height of the demo as its basis (`basis-80`): the demo is that tall on its page, and in the playground it
+ * grows or shrinks to the height of the preview.
  */
 @Component({
   selector: 'docs-demo',
