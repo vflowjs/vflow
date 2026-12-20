@@ -82,9 +82,14 @@ const PACKAGES = '/playground/node_modules.tar.gz';
 const LOCK = '/playground/package-lock.json';
 
 /** The colors of the terminal: the text of the docs and, on a light page, colors that read on white. */
+// The selection is the one of the editor: a quarter of the primary color of the docs over the page. The terminal mixes
+// a translucent color with its own background, which is transparent black here, so the colors are opaque; its own
+// selection is a dark gray that hides dark text.
 const TERMINAL = {
   light: {
     foreground: '#3b3d41',
+    selectionBackground: '#c6d7f8',
+    selectionInactiveBackground: '#c6d7f8',
     black: '#24292f',
     red: '#cf222e',
     green: '#116329',
@@ -102,7 +107,7 @@ const TERMINAL = {
     brightCyan: '#3192aa',
     brightWhite: '#8c959f',
   },
-  dark: { foreground: '#d4d4d8' },
+  dark: { foreground: '#d4d4d8', selectionBackground: '#323e55', selectionInactiveBackground: '#323e55' },
 };
 
 const ICONS = {
