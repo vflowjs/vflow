@@ -22,8 +22,9 @@ I compare **vflow 3.0** with **Foblex Flow 19.5**, the current versions in Decem
 
 ## The short answer
 
-Pick **vflow** if you want to hand the library an array of nodes and an array of edges and let it do the rest. It's
-also the one with edges that route around nodes, and with a UI kit you own.
+Pick **vflow** if you want to hand the library an array of nodes and an array of edges and let it do the rest. The
+graph can be saved as JSON, the nodes can load on demand, the edges can route around nodes, and the UI kit is yours to
+change.
 
 Pick **Foblex Flow** if you want undo and redo out of the box, connections drawn from the keyboard, bend points on
 connections, rotated nodes, or support for Angular older than 20.
@@ -136,22 +137,96 @@ Both are good Angular code. A few things follow from the difference, though:
 - **What is on by default.** In vflow drag, pan, zoom and the connection line work at once, and you turn off what
   you don't need. In Foblex Flow you add them one by one: `fDraggable`, `fZoom`, `f-connection-for-create`.
 
+## What you get from a graph that is data
+
+In vflow a node can name its component by a key, and an edge can name its curve the same way. You register them once, for
+the whole app, a route or a single component:
+
+```ts
+provideVflow(
+  withNodeComponents({
+    task: () => import('./task-node').then((m) => m.TaskNode),
+    chart: () => import('./chart-node').then((m) => m.ChartNode),
+  }),
+  withCurves({ avoid: avoidNodesCurve }),
+);
+```
+
+Now the whole graph, with its look, is plain JSON. Keep it on your server, send it to the client and pass it to
+`createNodes()` and `createEdges()`:
+
+```json
+{
+  "nodes": [
+    {
+      "id": "fetch",
+      "component": "task",
+      "point": { "x": 40, "y": 80 },
+      "data": { "label": "Fetch orders" }
+    },
+    {
+      "id": "sales",
+      "component": "chart",
+      "point": { "x": 360, "y": 80 },
+      "data": { "label": "Sales" }
+    }
+  ],
+  "edges": [
+    {
+      "id": "fetch-sales",
+      "source": "fetch",
+      "target": "sales",
+      "curve": "avoid"
+    }
+  ]
+}
+```
+
+`toStaticNodes()` and `toStaticEdges()` [turn it back into JSON](/examples/recipes/persisting-graph) when you want to
+save it.
+
+And since the components above are imports, they are [lazy](/docs/performance/lazy-loading). With virtualization on,
+the code of a chart is downloaded only when the user gets to the first chart.
+
+In Foblex Flow your records are plain data too, and `withFlowState()` gives you a snapshot to save. But which component
+draws a record is decided in your template, usually with a `@switch`, and so is loading it on demand, with Angular's
+own `@defer`.
+
 ## Feature by feature
 
-|                                   | vflow 3.0                                                                             | Foblex Flow 19.5                                              |
-| --------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Angular                           | 20 and later; older versions go back to Angular 16                                    | 17.3 and later; older lines go back to Angular 12             |
-| Undo and redo                     | A [recipe](/examples/recipes/undo-redo) you copy                                      | Built in, opt-in with `withFlowState()`                       |
-| Connection rules                  | A [validator function](/docs/handles/connections) that sees both nodes and their data | Allow-lists of connector ids and categories                   |
-| Starting a connection             | Drag                                                                                  | Drag, click or keyboard                                       |
-| Edge paths                        | Straight, bezier, step, smooth step or your own function                              | Straight, bezier, segment, adaptive curve or your own builder |
-| Edges around other nodes          | [`@vflow/routing`](/packages/routing)                                                 | Not built in; users can add bend points by hand               |
-| Bend points on edges              | No                                                                                    | Yes, `f-connection-waypoints`                                 |
-| Rotating nodes                    | No                                                                                    | Yes, `fRotateHandle`                                          |
-| Groups that fit their children    | [`@vflow/auto-size`](/packages/auto-size)                                             | Built in                                                      |
-| Dragging new nodes from a palette | A [recipe](/examples/recipes/drag-and-drop-nodes)                                     | Built in, `fExternalItem`                                     |
-| Layouts                           | [`@vflow/layout`](/packages/layout): dagre, ELK, d3-hierarchy, d3-force, animation    | Packages for dagre and ELK                                    |
-| Ready-made look                   | [A UI kit](/packages/ui/overview) copied into your project, Tailwind CSS 4            | A default SCSS theme with CSS variables                       |
+### Where vflow goes further
+
+|                                | vflow 3.0                                                                                                     | Foblex Flow 19.5                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Lazy node components           | Built in: `component` takes an import                                                                         | `@defer` in your template                                            |
+| Nodes and curves by key        | `withNodeComponents()`, `withCurves()`                                                                        | Your template picks the component; curves have keys too              |
+| Edges around other nodes       | [`@vflow/routing`](/packages/routing)                                                                         | Not built in; users can add bend points by hand                      |
+| Drawing an edge                | [Your own SVG template or component](/docs/edges/rendering)                                                   | The library draws the line; you style it and put HTML on it          |
+| Connection rules               | A [validator function](/docs/handles/connections) that sees both nodes and their data                         | Allow-lists of connector ids and categories                          |
+| Layouts                        | [`@vflow/layout`](/packages/layout): dagre, ELK, d3-hierarchy, d3-force, animation                            | Packages for dagre and ELK                                           |
+| Alignment guides               | Edges, centers, equal gaps, and [the spot where an edge becomes straight](/docs/viewport/snapping)            | Edges, centers and equal gaps                                        |
+| Your own content on the canvas | [Notes, lanes and regions](/docs/viewport/portal) with `vPortal`                                              | Only nodes, groups and connections                                   |
+| Toolbar next to a node         | [Built in](/docs/nodes/node-toolbar)                                                                          | Your own element                                                     |
+| Shared settings                | [Any setting](/docs/getting-started/configuration), for an app, a route or a component, with `provideVflow()` | `provideFFlow()` for some features; the rest are inputs on each flow |
+
+### Where Foblex Flow goes further
+
+|                                   | vflow 3.0                                          | Foblex Flow 19.5                                  |
+| --------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| Undo and redo                     | A [recipe](/examples/recipes/undo-redo) you copy   | Built in, opt-in with `withFlowState()`           |
+| Starting a connection             | Drag                                               | Drag, click or keyboard                           |
+| Bend points on edges              | No                                                 | Yes, `f-connection-waypoints`                     |
+| Rotating nodes                    | No                                                 | Yes, `fRotateHandle`                              |
+| Dragging new nodes from a palette | A [recipe](/examples/recipes/drag-and-drop-nodes)  | Built in, `fExternalItem`                         |
+| Angular                           | 20 and later; older versions go back to Angular 16 | 17.3 and later; older lines go back to Angular 12 |
+
+### Different, but on par
+
+|                                | vflow 3.0                                                                  | Foblex Flow 19.5                                              |
+| ------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Edge paths                     | Straight, bezier, step, smooth step or your own function                   | Straight, bezier, segment, adaptive curve or your own builder |
+| Groups that fit their children | [`@vflow/auto-size`](/packages/auto-size)                                  | Built in                                                      |
+| Ready-made look                | [A UI kit](/packages/ui/overview) copied into your project, Tailwind CSS 4 | A default SCSS theme with CSS variables                       |
 
 ## Keyboard and screen readers
 
@@ -186,6 +261,7 @@ Whatever you choose, build a screen with your real nodes and your real amount of
 Choose **vflow** if:
 
 - your graph already lives in arrays of nodes and edges, or you're coming from React Flow;
+- graphs come from a server, and nodes should load on demand;
 - edges must go around nodes on their own;
 - you use Tailwind and want to own the code of your nodes;
 - the graph is large, and most of it is off-screen.
