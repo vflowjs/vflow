@@ -70,7 +70,7 @@ class CardComponent {}
       <div style="position: absolute; left: 0; top: 420px; width: 300px; height: 150px">
         <vflow vxDropzone class="second" [nodes]="secondNodes()" (vxDrop)="addToSecond($event)">
           <div *vNode class="other" style="width: 50px; height: 50px"></div>
-          <div vPanel="top-left" class="own-item" [vxDraggable]="source()">Own</div>
+          <div vPanel="top-left" class="own-item" [vxDraggable]="source()" [vxPlaceOnClick]="true">Own</div>
         </vflow>
       </div>
     }
@@ -544,6 +544,12 @@ describe('drag and drop', () => {
       expect(host.drops).toHaveLength(1);
       await userEvent.keyboard(' ');
       expect(host.drops).toHaveLength(2);
+    });
+
+    it('does not place the node with a click by default', () => {
+      root.querySelector<HTMLElement>('.scrolling')!.click();
+
+      expect(host.drops).toHaveLength(0);
     });
 
     it('leaves the click to the application with vxPlaceOnClick off, but not the keys', async () => {

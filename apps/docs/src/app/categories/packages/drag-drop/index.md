@@ -90,13 +90,15 @@ The [Drag and drop nodes](/examples/recipes/drag-and-drop-nodes) recipe does it 
 
 ## Without dragging
 
-An item is also a button, for people who cannot drag: a click, Enter or Space places its node in the middle of the flow. A click that ends a drag does not count, and a button or a field inside the item keeps its own clicks and keys. Escape cancels a drag.
+An item is also a button, for people who cannot drag: Enter or Space places its node in the middle of the flow. A button or a field inside the item keeps its own keys. Escape cancels a drag.
 
-When a click has another job, such as showing a description, turn it off with `vxPlaceOnClick`. Enter and Space still place the node:
+A click does nothing by default, so it is free for a job of its own, such as showing a description. To place the node with it too, turn on `vxPlaceOnClick`:
 
 ```html
-<div [vxDraggable]="database" [vxPlaceOnClick]="false" (click)="describe('database')">Database</div>
+<div [vxDraggable]="database" [vxPlaceOnClick]="true">Database</div>
 ```
+
+Turn it on unless you use the click yourself: some people have no keys at hand and cannot drag, and a screen reader may press a button with a click. A click that ends a drag does not count.
 
 To place the node from somewhere else, call `place()`:
 
@@ -113,7 +115,7 @@ The node goes to the flow the item is in, for example in a [panel](/docs/viewpor
 | ------------------ | ------------------------------------------------------------------------ |
 | `vxDraggable`      | The node to create, a function that returns it, or `null` to turn it off |
 | `vxDragPreview`    | `TemplateRef` that draws the preview instead of a copy of the item       |
-| `vxPlaceOnClick`   | Whether a click places the node; `true` by default                       |
+| `vxPlaceOnClick`   | Whether a click places the node too; `false` by default                  |
 | `place()`          | Places the node in the middle of the flow                                |
 | `data-vx-dragging` | Attribute of the item while it is dragged                                |
 

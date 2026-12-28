@@ -27,8 +27,8 @@ const CONTROLS = 'a, button, input, label, select, summary, textarea, [contented
 /**
  * Makes an element, such as an item of a palette, a source of new nodes: drag it onto a flow with `vxDropzone`. The
  * element stays where it is. What follows the pointer is a copy of it, or the `[vxDragPreview]` template, which
- * takes the zoom of the flow over the canvas. Escape cancels a drag. The element is also a button: a click, Enter or
- * Space places the node in the middle of the flow, and so does {@link place} from code.
+ * takes the zoom of the flow over the canvas. Escape cancels a drag. The element is also a button: Enter or Space, and
+ * with {@link vxPlaceOnClick} a click, places the node in the middle of the flow, and so does {@link place} from code.
  *
  * ```html
  * <div [vxDraggable]="{ component: DatabaseNode, data: { text: 'Database' } }">Database</div>
@@ -71,10 +71,10 @@ export class VxDraggable {
   public readonly vxDragPreview = input<TemplateRef<{ $implicit: any }> | null>(null);
 
   /**
-   * Whether a click places the node in the middle of the flow. Turn it off when a click does something else, such as
-   * showing a description; Enter and Space still place the node.
+   * Whether a click places the node in the middle of the flow, as Enter and Space do. Off by default; turn it on for
+   * people who cannot drag, unless a click does something else.
    */
-  public readonly vxPlaceOnClick = input(true);
+  public readonly vxPlaceOnClick = input(false);
 
   /** Removes the listeners of the press being followed; `null` between presses. */
   private gesture: AbortController | null = null;
