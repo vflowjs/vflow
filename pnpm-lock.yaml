@@ -265,9 +265,6 @@ importers:
       esthetic:
         specifier: 0.5.6-beta.1
         version: 0.5.6-beta.1
-      ngx-drag-drop:
-        specifier: ^22.1.0
-        version: 22.1.0(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.15.1))
       octokit:
         specifier: ^4.1.2
         version: 4.1.4
@@ -454,6 +451,61 @@ importers:
       ng-packagr:
         specifier: catalog:libs
         version: 20.3.2(@angular/compiler-cli@20.3.36(@angular/compiler@20.3.36)(typescript@5.8.3))(tailwindcss@4.3.3)(tslib@2.8.1)(typescript@5.8.3)
+      rxjs:
+        specifier: catalog:libs
+        version: 7.8.2
+      typescript:
+        specifier: catalog:libs
+        version: 5.8.3
+      vite:
+        specifier: catalog:libs
+        version: 7.3.8(@types/node@22.20.1)(jiti@2.7.0)(less@4.9.0)(lightningcss@1.33.0)(sass-embedded@1.104.1)(sass@1.104.1)(yaml@2.9.0)
+      vitest:
+        specifier: catalog:libs
+        version: 4.1.12(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@7.3.8(@types/node@22.20.1)(jiti@2.7.0)(less@4.9.0)(lightningcss@1.33.0)(sass-embedded@1.104.1)(sass@1.104.1)(yaml@2.9.0))
+
+  libs/drag-drop:
+    dependencies:
+      ngx-vflow:
+        specifier: link:../ngx-vflow/dist
+        version: link:../ngx-vflow/dist
+      tslib:
+        specifier: ^2.3.0
+        version: 2.8.1
+    devDependencies:
+      '@angular/build':
+        specifier: catalog:libs
+        version: 20.3.43(853502282a51f7022ad9035d30adb426)
+      '@angular/common':
+        specifier: catalog:libs
+        version: 20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
+      '@angular/compiler':
+        specifier: catalog:libs
+        version: 20.3.36
+      '@angular/compiler-cli':
+        specifier: catalog:libs
+        version: 20.3.36(@angular/compiler@20.3.36)(typescript@5.8.3)
+      '@angular/core':
+        specifier: catalog:libs
+        version: 20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1)
+      '@angular/platform-browser':
+        specifier: catalog:libs
+        version: 20.3.36(@angular/common@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)(zone.js@0.15.1))
+      '@vitest/browser':
+        specifier: catalog:libs
+        version: 4.1.12(vite@7.3.8(@types/node@22.20.1)(jiti@2.7.0)(less@4.9.0)(lightningcss@1.33.0)(sass-embedded@1.104.1)(sass@1.104.1)(yaml@2.9.0))(vitest@4.1.12)
+      '@vitest/browser-playwright':
+        specifier: catalog:libs
+        version: 4.1.12(playwright@1.63.0)(vite@7.3.8(@types/node@22.20.1)(jiti@2.7.0)(less@4.9.0)(lightningcss@1.33.0)(sass-embedded@1.104.1)(sass@1.104.1)(yaml@2.9.0))(vitest@4.1.12)
+      '@vitest/coverage-v8':
+        specifier: catalog:libs
+        version: 4.1.12(@vitest/browser@4.1.12)(vitest@4.1.12)
+      ng-packagr:
+        specifier: catalog:libs
+        version: 20.3.2(@angular/compiler-cli@20.3.36(@angular/compiler@20.3.36)(typescript@5.8.3))(tailwindcss@4.3.3)(tslib@2.8.1)(typescript@5.8.3)
+      playwright:
+        specifier: catalog:libs
+        version: 1.63.0
       rxjs:
         specifier: catalog:libs
         version: 7.8.2
@@ -6768,12 +6820,6 @@ packages:
     peerDependenciesMeta:
       tailwindcss:
         optional: true
-
-  ngx-drag-drop@22.1.0:
-    resolution: {integrity: sha512-iMBmHSTH5dmCx/54Jb9+GcWabneKtO1kwl73dZLfKrks1N2A69zdcIeQ47HDTa/wNUd4J2tTC3GbL52wYnmBBg==}
-    peerDependencies:
-      '@angular/common': '>=22.0.0'
-      '@angular/core': '>=22.0.0'
 
   node-addon-api@6.1.0:
     resolution: {integrity: sha512-+eawOlIgy680F0kBzPUNFhMZGtJ1YmqM6l4+Crf4IkImjYrO/mqPwRMh352g23uIaQKFItcQ64I7KMaJxHgAVA==}
@@ -14542,12 +14588,6 @@ snapshots:
     transitivePeerDependencies:
       - '@typescript/typescript6'
       - supports-color
-
-  ngx-drag-drop@22.1.0(@angular/common@22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.15.1)):
-    dependencies:
-      '@angular/common': 22.2.6(@angular/core@22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
-      '@angular/core': 22.2.6(@angular/compiler@22.2.6)(rxjs@7.8.2)(zone.js@0.15.1)
-      tslib: 2.8.1
 
   node-addon-api@6.1.0:
     optional: true

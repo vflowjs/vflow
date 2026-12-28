@@ -20,7 +20,7 @@ vflow is a set of Angular libraries for building node-based editors and interact
 
 - **Angular-native:** built for modern Angular (v20+ in 3.x): signal inputs, structural `*vNode` / `*vEdge` templates, `provideVflow(...)` features. Not a port of a React or framework-agnostic engine.
 - **Headless:** nodes, edges and handles are the app's own templates and components: "your HTML, your CSS, your data".
-- **Complete core, focused packages:** dragging, connecting and validation, reconnection, selection, resize, snap and alignment, deletion, keyboard shortcuts, subflows, pan/zoom/fit, minimap, panels and accessibility come in the core; edge routing (`@vflow/routing`), automatic layout (`@vflow/layout` with dagre, ELK, d3-force) and growing parent nodes (`@vflow/auto-size`) are separate packages.
+- **Complete core, focused packages:** dragging, connecting and validation, reconnection, selection, resize, snap and alignment, deletion, keyboard shortcuts, subflows, pan/zoom/fit, minimap, panels and accessibility come in the core; edge routing (`@vflow/routing`), automatic layout (`@vflow/layout` with dagre, ELK, d3-force), growing parent nodes (`@vflow/auto-size`) and dragging new nodes from a palette (`@vflow/drag-drop`) are separate packages.
 
 ## Operating Context
 

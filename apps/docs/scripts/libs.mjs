@@ -17,6 +17,7 @@ const sources = {
   routing: 'libs/routing/dist',
   'auto-size': 'libs/auto-size/dist',
   layout: 'libs/layout/dist',
+  'drag-drop': 'libs/drag-drop/dist',
   ui: 'libs/ui/src',
 };
 

@@ -27,6 +27,7 @@
       "ngx-vflow": ["./libs/ngx-vflow"],
       "@vflow/routing": ["./libs/routing"],
       "@vflow/auto-size": ["./libs/auto-size"],
+      "@vflow/drag-drop": ["./libs/drag-drop"],
       "@vflow/layout": ["./libs/layout"],
       "@vflow/layout/d3-hierarchy": ["./libs/layout/d3-hierarchy"],
       "@vflow/layout/dagre": ["./libs/layout/dagre"],

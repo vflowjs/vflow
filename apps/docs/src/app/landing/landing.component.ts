@@ -188,6 +188,12 @@ export class LandingComponent {
       link: '/packages/auto-size',
       install: 'npm i @vflow/auto-size',
     },
+    {
+      name: '@vflow/drag-drop',
+      text: 'New nodes dragged from a palette to their exact place on the canvas.',
+      link: '/packages/drag-drop',
+      install: 'npm i @vflow/drag-drop',
+    },
   ];
 
   /** Stars of the repository and downloads of the last month: `undefined` while loading, `null` when that failed. */

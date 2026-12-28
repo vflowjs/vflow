@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { DocsKit, DocsPresentations } from '@docs/shared';
+import { VxDragDrop, VxDropEvent } from '@vflow/drag-drop';
 import { Vui } from '@vflow/ui';
-import { DndDropEvent, DndModule } from 'ngx-drag-drop';
 import {
   Connection,
   Node,
@@ -32,17 +32,25 @@ const isGroup = (node: PaletteNode) => node.data?.().type === 'group';
       class="flex w-36 flex-none flex-col gap-vui-2 border-0 border-r border-solid border-vui-border bg-vui-surface p-vui-3">
       <p class="m-0 text-xs text-vui-muted">Drag onto the canvas</p>
       @for (kind of palette; track kind) {
-        <div vuiNode class="cursor-grab px-vui-3 py-vui-2 text-[13px]" [dndDraggable]="kind">{{ kind }}</div>
+        <div
+          #item="vxDraggable"
+          vuiNode
+          class="grid h-12.5 w-25 place-items-center text-[13px]"
+          [vxDraggable]="{ data: { text: kind } }"
+          (click)="item.place()">
+          {{ kind }}
+        </div>
       }
     </aside>
 
     <div class="min-w-0 flex-1">
       <vflow
-        dndDropzone
+        vxDropzone
+        [vxDropParent]="isGroup"
         [nodes]="nodes()"
         [edges]="edges()"
         (initialized)="flow().fitView({ maxZoom: 1 })"
-        (dndDrop)="createNode($event)"
+        (vxDrop)="createNode($event)"
         (connect)="connect($event)"
         (nodesChanges.position)="findGroupsUnderNodes()">
         <ng-template let-ctx vNode [vNodeOf]="nodes()">
@@ -69,10 +77,12 @@ const isGroup = (node: PaletteNode) => node.data?.().type === 'group';
   `,
   host: { class: 'flex size-full text-vui-foreground' },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DocsKit, DocsPresentations, Vflow, Vui, DndModule],
+  imports: [DocsKit, DocsPresentations, Vflow, Vui, VxDragDrop],
 })
 export class DragAndDropNodesDemoComponent {
   protected readonly flow = viewChild.required<VflowComponent<PaletteNode>>(VflowComponent);
+
+  protected readonly isGroup = isGroup;
 
   protected readonly palette = ['Service', 'Database', 'Queue'];
 
@@ -86,26 +96,9 @@ export class DragAndDropNodesDemoComponent {
 
   protected readonly edges = signal(createEdges([{ id: 'api-cache', source: 'api', target: 'cache' }]));
 
-  /** A drop on a group creates the node as its child, at the same place on screen. */
-  protected createNode({ event, data }: DndDropEvent): void {
-    const flowPoint = this.flow().clientToFlowPosition({ x: event.x, y: event.y });
-    const group = this.flow()
-      .getNodesAtPoint(flowPoint)
-      .find(({ node }) => isGroup(node));
-
-    this.nodes.update((nodes) =>
-      addNodes(
-        createNodes<PaletteNodeData>([
-          {
-            id: crypto.randomUUID(),
-            point: group?.nodeSpacePoint ?? flowPoint,
-            parentId: group?.node.id ?? null,
-            data: { text: data },
-          },
-        ]),
-        { nodes },
-      ),
-    );
+  /** The node comes with its place; over a group it is already a child of it. */
+  protected createNode({ node }: VxDropEvent): void {
+    this.nodes.update((nodes) => addNodes([node], { nodes }));
   }
 
   protected connect(connection: Connection): void {

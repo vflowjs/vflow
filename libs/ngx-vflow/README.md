@@ -81,6 +81,7 @@ export class FlowComponent {
 | [`@vflow/routing`](https://www.ngx-vflow.org/packages/routing)     | Edges that route around nodes                                                      |
 | [`@vflow/layout`](https://www.ngx-vflow.org/packages/layout)       | Automatic layouts: dagre, ELK, d3-hierarchy, d3-force                              |
 | [`@vflow/auto-size`](https://www.ngx-vflow.org/packages/auto-size) | Parent nodes that grow around their children                                       |
+| [`@vflow/drag-drop`](https://www.ngx-vflow.org/packages/drag-drop) | New nodes dragged from a palette onto the flow                                     |
 
 ## Compatibility
 
