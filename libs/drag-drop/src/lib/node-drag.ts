@@ -1,6 +1,6 @@
 import { Injector, effect, signal } from '@angular/core';
 import { Point } from 'ngx-vflow';
-import { VxDropzone, VxNodeDraft, round } from './dropzone.directive';
+import { NodeDraft, VxDropzone, round } from './dropzone.directive';
 import { Preview } from './preview';
 
 /** One node on its way from the palette to a flow: moves its preview and drops it. */
@@ -18,7 +18,7 @@ export class NodeDrag {
 
   /** `grab` is where the pointer holds the preview, as fractions of its size. */
   constructor(
-    private readonly draft: VxNodeDraft & { id: string },
+    private readonly draft: NodeDraft & { id: string },
     private readonly preview: Preview,
     private readonly grab: Point,
     injector: Injector,

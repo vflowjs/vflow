@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Node, Vflow, VflowComponent, addNodes, createNodes } from 'ngx-vflow';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { dispatchPointer } from '../../../ngx-vflow/src/lib/vflow/gestures/pointer-events.testing';
-import { VxDragDrop, VxDropEvent, VxNodeDraft, VxNodeFactory } from '../public-api';
+import { NodeDraft, NodeDropEvent, NodeFactory, VxDragDrop } from '../public-api';
 
 @Component({
   template: `<div style="position: relative; width: 140px; height: 70px" class="card">
@@ -30,12 +30,13 @@ class CardComponent {}
       </div>
       <div class="scrolling" style="touch-action: pan-y" [vxDraggable]="source()"></div>
       <button class="add" style="position: absolute; top: 80px" (click)="item.place()">Add</button>
+      <button class="native" style="position: absolute; top: 110px" [vxDraggable]="source()">Native</button>
     }
     <ng-template #preview let-draft>
       <div class="own" style="width: 120px; height: 60px">own {{ draft.data.text }}</div>
     </ng-template>
 
-    <div style="position: absolute; left: 200px; top: 0; width: 500px; height: 400px">
+    <div [hidden]="mainHidden()" style="position: absolute; left: 200px; top: 0; width: 500px; height: 400px">
       <vflow
         vxDropzone
         class="main"
@@ -61,6 +62,7 @@ class CardComponent {}
       <div style="position: absolute; left: 0; top: 420px; width: 300px; height: 150px">
         <vflow vxDropzone class="second" [nodes]="secondNodes()" (vxDrop)="addToSecond($event)">
           <div *vNode class="other" style="width: 50px; height: 50px"></div>
+          <div vPanel="top-left" class="own-item" [vxDraggable]="source()">Own</div>
         </vflow>
       </div>
     }
@@ -70,12 +72,13 @@ class CardComponent {}
 })
 class HostComponent {
   readonly flow = viewChild.required<VflowComponent>(VflowComponent);
-  readonly source = signal<VxNodeDraft | VxNodeFactory | null>({
+  readonly source = signal<NodeDraft | NodeFactory | null>({
     data: { text: 'New' },
   });
   readonly ownPreview = signal(false);
   readonly paletteShown = signal(true);
   readonly secondShown = signal(false);
+  readonly mainHidden = signal(false);
   readonly snapGrid = signal<[number, number]>([1, 1]);
   readonly nodes = signal<Node<any>[]>(
     createNodes<any>([
@@ -95,12 +98,12 @@ class HostComponent {
   accepts = true;
   clicks = 0;
 
-  add({ node }: VxDropEvent) {
+  add({ node }: NodeDropEvent) {
     this.drops.push(node);
     if (this.accepts) this.nodes.update((nodes) => addNodes([node], { nodes }));
   }
 
-  addToSecond({ node }: VxDropEvent) {
+  addToSecond({ node }: NodeDropEvent) {
     this.secondNodes.update((nodes) => addNodes([node], { nodes }));
   }
 }
@@ -439,7 +442,7 @@ describe('drag and drop', () => {
     expect(host.drops).toHaveLength(0);
   });
 
-  it('leaves a click alone', async () => {
+  it('takes a press that hardly moved for a click, which places the node', async () => {
     dispatchPointer(item(), 'pointerdown', { x: 35, y: 30 });
     dispatchPointer(window, 'pointermove', { x: 37, y: 30 });
     release({ x: 37, y: 30 });
@@ -448,7 +451,7 @@ describe('drag and drop', () => {
 
     expect(host.clicks).toBe(1);
     expect(preview()).toBeNull();
-    expect(host.drops).toHaveLength(0);
+    expect(host.drops).toHaveLength(1);
   });
 
   it('does not drag with null or with another button', async () => {
@@ -461,6 +464,8 @@ describe('drag and drop', () => {
     await settle();
     await dragTo({ x: 100, y: 150 });
     expect(preview()).toBeNull();
+    item().click();
+    expect(host.drops).toHaveLength(0);
     expect(item().getAttribute('aria-disabled')).toBe('true');
     expect(item().hasAttribute('tabindex')).toBe(false);
   });
@@ -499,14 +504,9 @@ describe('drag and drop', () => {
   });
 
   describe('without a drag', () => {
-    const enter = (target: Element) =>
-      target.dispatchEvent(
-        new KeyboardEvent('keydown', {
-          key: 'Enter',
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
+    const press = (target: Element, key: string, repeat = false) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', { key, repeat, bubbles: true, cancelable: true }));
+    const enter = (target: Element) => press(target, 'Enter');
 
     it('places the node in the middle of the flow with Enter, each beside the last one', async () => {
       enter(item());
@@ -522,8 +522,56 @@ describe('drag and drop', () => {
       expect(preview()).toBeNull();
     });
 
-    it('leaves Enter to a control inside the item', async () => {
-      enter(root.querySelector('.inner')!);
+    it('places one node with Space, which does not scroll the page, however long it is held', () => {
+      expect(press(item(), ' ')).toBe(false);
+      expect(press(item(), ' ', true)).toBe(false);
+
+      expect(host.drops).toHaveLength(1);
+    });
+
+    it('places one node with each key of a native button', async () => {
+      root.querySelector<HTMLElement>('.native')!.focus();
+      await userEvent.keyboard('{Enter}');
+      expect(host.drops).toHaveLength(1);
+      await userEvent.keyboard(' ');
+      expect(host.drops).toHaveLength(2);
+    });
+
+    it('takes the id of the draft', () => {
+      host.source.set({ id: 'orders', data: { text: 'Orders' } });
+      fixture.detectChanges();
+      item().click();
+
+      expect(added().id).toBe('orders');
+    });
+
+    it('places the node in the flow the item is in', async () => {
+      host.secondShown.set(true);
+      await settle();
+      root.querySelector<HTMLElement>('.own-item')!.click();
+
+      expect(host.secondNodes()).toHaveLength(1);
+      expect(host.drops).toHaveLength(0);
+    });
+
+    it('places the node in the first visible flow, and nowhere when there is none', async () => {
+      host.mainHidden.set(true);
+      await settle();
+      item().click();
+      expect(host.drops).toHaveLength(0);
+
+      host.secondShown.set(true);
+      await settle();
+      item().click();
+      expect(host.secondNodes()).toHaveLength(1);
+      expect(host.drops).toHaveLength(0);
+    });
+
+    it('leaves the keys and clicks to a control inside the item', async () => {
+      const inner = root.querySelector<HTMLElement>('.inner')!;
+      enter(inner);
+      press(inner, ' ');
+      inner.click();
       await settle(8);
 
       expect(host.drops).toHaveLength(0);

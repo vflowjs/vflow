@@ -79,7 +79,7 @@ test('a touch drags a node from the palette', async ({ page }) => {
   await expect(page.locator('[data-vx-drag-preview]')).toHaveCount(0);
 });
 
-test('a click and Enter place a node, Escape cancels a drag', async ({ page }) => {
+test('a click, Enter and Space place a node, Escape cancels a drag', async ({ page }) => {
   const { flow, item } = await openDemo(page, '/packages/drag-drop', 'api');
   const placed = flow.locator('[data-v-root] docs-node').filter({ hasText: 'Database' });
 
@@ -87,6 +87,8 @@ test('a click and Enter place a node, Escape cancels a drag', async ({ page }) =
   await expect(placed).toHaveCount(1);
   await item.press('Enter');
   await expect(placed).toHaveCount(2);
+  await item.press('Space');
+  await expect(placed).toHaveCount(3);
 
   const from = await center(item);
   const pane = (await flow.boundingBox())!;
@@ -97,7 +99,7 @@ test('a click and Enter place a node, Escape cancels a drag', async ({ page }) =
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-vx-drag-preview]')).toHaveCount(0);
   await page.mouse.up();
-  await expect(placed).toHaveCount(2);
+  await expect(placed).toHaveCount(3);
 });
 
 test('the recipe drops a node into the group', async ({ page }) => {

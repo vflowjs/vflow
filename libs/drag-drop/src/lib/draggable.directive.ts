@@ -11,21 +11,24 @@ import {
 } from '@angular/core';
 import { Point } from 'ngx-vflow';
 import { DropzoneRegistry } from './dropzone-registry.service';
-import type { VxNodeDraft } from './dropzone.directive';
+import { VxDropzone, type NodeDraft } from './dropzone.directive';
 import { NodeDrag } from './node-drag';
 import { createPreview } from './preview';
 
-/** Creates the draft of each drag anew, for data of its own; it may also choose the id of the node. */
-export type VxNodeFactory<T = any> = () => VxNodeDraft<T> & { id?: string };
+/** Creates the draft of each new node anew, for data of its own. */
+export type NodeFactory<T = any> = () => NodeDraft<T>;
 
 /** Distance in CSS pixels within which a press is still a click, as on a node of the flow. */
 const DRAG_THRESHOLD = 3;
 
+/** Controls inside the element that keep their clicks. */
+const CONTROLS = 'a, button, input, label, select, summary, textarea, [contenteditable]';
+
 /**
  * Makes an element, such as an item of a palette, a source of new nodes: drag it onto a flow with `vxDropzone`. The
  * element stays where it is. What follows the pointer is a copy of it, or the `[vxDragPreview]` template, which
- * takes the zoom of the flow over the canvas. Enter on the focused element places the node in the middle of the flow, and so does
- * {@link place} from code; Escape cancels a drag.
+ * takes the zoom of the flow over the canvas. Escape cancels a drag. The element is also a button: a click, Enter or
+ * Space places the node in the middle of the flow, and so does {@link place} from code.
  *
  * ```html
  * <div [vxDraggable]="{ component: DatabaseNode, data: { text: 'Database' } }">Database</div>
@@ -45,17 +48,21 @@ const DRAG_THRESHOLD = 3;
     '(pointerdown)': 'press($event)',
     // The browser's own drag of a link or an image inside would take the pointer.
     '(dragstart)': '$event.preventDefault()',
+    '(click)': 'placeByClick($event)',
     '(keydown.enter)': 'placeByKey($event)',
+    '(keydown.space)': 'placeByKey($event)',
   },
 })
 export class VxDraggable {
   private readonly registry = inject(DropzoneRegistry);
+  /** The zone of the flow the element is in, such as a palette in a `vPanel`. */
+  private readonly ownZone = inject(VxDropzone, { optional: true });
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly viewContainer = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
 
   /** The node to create, or a function that describes it for each drag; `null` turns dragging off. */
-  public readonly vxDraggable = input.required<VxNodeDraft | VxNodeFactory | null>();
+  public readonly vxDraggable = input.required<NodeDraft | NodeFactory | null>();
 
   /**
    * Draws the preview instead of a copy of the element; its context is the draft. The top-left corner of the preview
@@ -72,9 +79,12 @@ export class VxDraggable {
     inject(DestroyRef).onDestroy(() => this.endPress());
   }
 
-  /** Places the node in the middle of the flow without a drag, for example on a click. */
+  /**
+   * Places the node in the middle of the flow without a drag, for example from a button of its own. It is the flow the
+   * element is in, or else the first visible one on the page.
+   */
   public place(): void {
-    const zone = this.registry.first();
+    const zone = this.ownZone ?? this.registry.firstVisible();
     if (zone) this.createDrag({ x: 0.5, y: 0.5 })?.dropInCenter(zone);
   }
 
@@ -127,11 +137,18 @@ export class VxDraggable {
     );
   }
 
-  protected placeByKey(event: Event): void {
-    // Not the key of a control inside the element.
-    if (event.target !== this.element || !this.vxDraggable()) return;
-    event.preventDefault();
+  protected placeByClick(event: Event): void {
+    const control = (event.target as Element).closest(CONTROLS);
+    if (control && control !== this.element && this.element.contains(control)) return;
     this.place();
+  }
+
+  protected placeByKey(event: Event): void {
+    // Not the key of a control inside the element. A native button turns its keys into clicks itself.
+    if (event.target !== this.element || !this.vxDraggable() || this.element.matches('button')) return;
+    // Space would scroll the palette, and Enter would click a link.
+    event.preventDefault();
+    if (!(event as KeyboardEvent).repeat) this.place();
   }
 
   private startDrag(press: PointerEvent): void {
@@ -169,7 +186,7 @@ export class VxDraggable {
     const node = this.vxDraggable();
     if (!node) return null;
 
-    const draft: ReturnType<VxNodeFactory> = typeof node === 'function' ? node() : node;
+    const draft: NodeDraft = typeof node === 'function' ? node() : node;
     const identified = { ...draft, id: draft.id ?? createId() };
     const preview = createPreview(this.element, this.vxDragPreview(), identified, this.viewContainer);
     return new NodeDrag(identified, preview, grab, this.injector);

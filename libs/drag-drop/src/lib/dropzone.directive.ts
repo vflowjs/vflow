@@ -2,39 +2,47 @@ import { DestroyRef, Directive, ElementRef, inject, input, output } from '@angul
 import { Node, NodeWithDefaults, Point, StaticNode, VflowComponent, createNode } from 'ngx-vflow';
 import { DropzoneRegistry } from './dropzone-registry.service';
 
-/** A node without what the drop decides: its id, its point and its parent. */
-export type VxNodeDraft<T = any> = Omit<StaticNode<T>, 'id' | 'point' | 'parentId'>;
+/** A node without what the drop decides: its point and its parent. Without an `id` it gets a random one. */
+export type NodeDraft<T = any> = Omit<StaticNode<T>, 'id' | 'point' | 'parentId'> & { id?: string };
+
+/** The data type of a node type. */
+type DataOf<N> = N extends Node<infer T> ? T : never;
 
 /** Frames to wait for a dropped node to be shown. */
 const MAX_FRAMES = 60;
 
-/** Payload of `(vxDrop)`. */
-export interface VxDropEvent {
+/** Payload of `(vxDrop)`. `N` is the node type of the flow. */
+export interface NodeDropEvent<N extends Node = Node<any>> {
   /**
    * The new node, ready for the `nodes` array: with an id, the point it was dropped at and, over a node accepted by
-   * `vxDropParent`, its parent. Its data has the type of the dragged draft, which a template cannot carry over.
+   * `vxDropParent`, its parent. Its data is typed as the data of the flow; that the palette offers such data is up to
+   * the application, as nothing connects the types of the two.
    */
-  node: NodeWithDefaults<any>;
+  node: NodeWithDefaults<DataOf<N>>;
 }
 
 /**
  * Accepts the nodes dragged from `[vxDraggable]` elements. The flow does not add the node: the application does, in
  * `(vxDrop)`. The preview stays in place until the node is shown; if the application adds no node, it goes away.
+ * `N` is the node type of the `nodes` input of the flow, which a template infers.
  *
  * ```html
  * <vflow vxDropzone [nodes]="nodes()" (vxDrop)="add($event)" />
  * ```
  */
 @Directive({ selector: 'vflow[vxDropzone]' })
-export class VxDropzone {
-  /** Which nodes take a node dropped on them as a child, such as groups; none by default. */
-  public readonly vxDropParent = input<(node: Node<any>) => boolean>(() => false);
+export class VxDropzone<N extends Node = Node<any>> {
+  /** Type witness: the `nodes` of the flow, from the same binding. The directive never reads it. */
+  public readonly nodes = input<readonly N[]>();
 
-  /** A node was dropped on the canvas, or placed there from the keyboard. */
-  public readonly vxDrop = output<VxDropEvent>();
+  /** Which nodes take a node dropped on them as a child, such as groups; none by default. */
+  public readonly vxDropParent = input<(node: N) => boolean>(() => false);
+
+  /** A node was dropped on the canvas, or placed there with a click, the keyboard or `place()`. */
+  public readonly vxDrop = output<NodeDropEvent<N>>();
 
   /** @internal */
-  public readonly flow: VflowComponent = inject(VflowComponent);
+  public readonly flow = inject<VflowComponent<N>>(VflowComponent);
   /** @internal */
   public readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -47,7 +55,7 @@ export class VxDropzone {
    * `pointer` that takes children; without one, nobody pointed at a parent.
    * @internal
    */
-  public receive(draft: VxNodeDraft & { id: string }, corner: Point, pointer?: Point): void {
+  public receive(draft: NodeDraft & { id: string }, corner: Point, pointer?: Point): void {
     const inFlow = pointer && this.flow.clientToFlowPosition(pointer);
     const parent = inFlow && this.flow.getNodesAtPoint(inFlow).find(({ node }) => this.vxDropParent()(node));
     // Both ends of the vector from the pointer to the corner are the same in the space of the parent.
@@ -58,7 +66,7 @@ export class VxDropzone {
         }
       : corner;
     this.vxDrop.emit({
-      node: createNode<unknown>({
+      node: createNode<DataOf<N>>({
         ...draft,
         point,
         parentId: parent?.node.id ?? null,

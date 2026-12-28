@@ -13,11 +13,11 @@ npm i @vflow/drag-drop
 ```
 
 ```ts
-import { VxDragDrop, VxDropEvent } from '@vflow/drag-drop';
+import { NodeDropEvent, VxDragDrop } from '@vflow/drag-drop';
 
 @Component({ imports: [Vflow, VxDragDrop], … })
 
-add({ node }: VxDropEvent) {
+add({ node }: NodeDropEvent) {
   this.nodes.update((nodes) => addNodes([node], { nodes }));
 }
 ```

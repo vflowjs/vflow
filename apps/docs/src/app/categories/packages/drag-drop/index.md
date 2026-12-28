@@ -27,22 +27,30 @@ Put `vxDraggable` on an item of the palette with the node it creates, and `vxDro
 ```
 
 ```ts
-import { VxDragDrop, VxDropEvent } from '@vflow/drag-drop';
+import { NodeDropEvent, VxDragDrop } from '@vflow/drag-drop';
 
 // @Component({ imports: [Vflow, VxDragDrop] })
 
-add({ node }: VxDropEvent) {
+add({ node }: NodeDropEvent) {
   this.nodes.update((nodes) => addNodes([node], { nodes }));
 }
 ```
 
 The palette may be anywhere on the page, also in a [panel](/docs/viewport/panel) over the flow. The event brings a node that is ready for the array: it has an id and the point it was dropped at. The array stays with the application, so not adding the node is how you refuse it.
 
+`vxDropzone` reads the type of your nodes from `[nodes]`, so the data in `$event` has your type. In code, name it: `NodeDropEvent<ShapeNode>`. The items of the palette are not checked against it: the palette and the flow know nothing of each other.
+
 ## The node to create
 
-`vxDraggable` takes a node without `id`, `point` and `parentId`: its `component` or nothing for the `vNode` template of the flow, its `data`, `width`, `height` and the rest. `null` turns dragging off.
+`vxDraggable` takes a node without `point` and `parentId`: its `component` or nothing for the `vNode` template of the flow, its `data`, `width`, `height` and the rest. `null` turns the item off.
 
-Nodes made from one object share its `data` value. When each node needs data of its own, such as signals inside the data, pass a function. It runs once for each drag, and it may also choose the id:
+The node gets a random `id`. An item that may be used only once can name its own:
+
+```html
+<div [vxDraggable]="isUsed(table) ? null : { id: table.id, data: table }">{% raw %}{{ table.name }}{% endraw %}</div>
+```
+
+Nodes made from one object share its `data` value. When each node needs data of its own, such as signals inside the data, pass a function. It runs once for each new node, when its drag starts, and it may choose the id too:
 
 ```ts
 readonly database = () => ({ id: this.nextId(), component: DatabaseNode, data: { rows: signal([]) } });
@@ -82,13 +90,16 @@ The [Drag and drop nodes](/examples/recipes/drag-and-drop-nodes) recipe does it 
 
 ## Without dragging
 
-An item takes the focus, and Enter places its node in the middle of the flow. For people who cannot drag, offer the same on a click with `place()`:
+An item is also a button, for people who cannot drag: a click, Enter or Space places its node in the middle of the flow. A click that ends a drag does not count, and a button or a field inside the item keeps its own clicks and keys. Escape cancels a drag.
+
+To place the node from somewhere else, call `place()`:
 
 ```html
-<div #item="vxDraggable" [vxDraggable]="database" (click)="item.place()">Database</div>
+<div #item="vxDraggable" [vxDraggable]="database">Database</div>
+<button (click)="item.place()">Add a database</button>
 ```
 
-A click that ends a drag is not reported. Escape cancels a drag.
+The node goes to the flow the item is in, for example in a [panel](/docs/viewport/panel), and otherwise to the first visible flow with `vxDropzone`.
 
 ## Reference
 
@@ -108,4 +119,4 @@ A click that ends a drag is not reported. Escape cancels a drag.
 
 - The preview snaps to the `snapGrid` of the flow over the canvas. Auto-pan and the alignment helper work for nodes that are already in the flow, not for a new one on its way.
 - An item sets `touch-action: none`, so a touch on it drags at once. In a palette that scrolls, put `style="touch-action: pan-y"` on the items: a vertical swipe scrolls and a horizontal one drags.
-- With several drop zones on a page, the flow under the pointer gets the node. Enter and `place()` use the first one.
+- With several drop zones on a page, the flow under the pointer gets the node. Without a drag it is the flow the item is in, or else the first visible one.

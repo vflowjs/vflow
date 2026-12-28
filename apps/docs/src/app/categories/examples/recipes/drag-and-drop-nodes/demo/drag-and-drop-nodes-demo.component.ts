@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { DocsKit, DocsPresentations } from '@docs/shared';
-import { VxDragDrop, VxDropEvent } from '@vflow/drag-drop';
+import { NodeDropEvent, VxDragDrop } from '@vflow/drag-drop';
 import { Vui } from '@vflow/ui';
 import {
   Connection,
@@ -32,12 +32,7 @@ const isGroup = (node: PaletteNode) => node.data?.().type === 'group';
       class="flex w-36 flex-none flex-col gap-vui-2 border-0 border-r border-solid border-vui-border bg-vui-surface p-vui-3">
       <p class="m-0 text-xs text-vui-muted">Drag onto the canvas</p>
       @for (kind of palette; track kind) {
-        <div
-          #item="vxDraggable"
-          vuiNode
-          class="grid h-12.5 w-25 place-items-center text-[13px]"
-          [vxDraggable]="{ data: { text: kind } }"
-          (click)="item.place()">
+        <div vuiNode class="grid h-12.5 w-25 place-items-center text-[13px]" [vxDraggable]="{ data: { text: kind } }">
           {{ kind }}
         </div>
       }
@@ -97,7 +92,7 @@ export class DragAndDropNodesDemoComponent {
   protected readonly edges = signal(createEdges([{ id: 'api-cache', source: 'api', target: 'cache' }]));
 
   /** The node comes with its place; over a group it is already a child of it. */
-  protected createNode({ node }: VxDropEvent): void {
+  protected createNode({ node }: NodeDropEvent<PaletteNode>): void {
     this.nodes.update((nodes) => addNodes([node], { nodes }));
   }
 

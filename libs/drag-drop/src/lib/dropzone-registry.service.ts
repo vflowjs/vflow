@@ -4,18 +4,18 @@ import type { VxDropzone } from './dropzone.directive';
 /** Connects the palette with the flows: they have no common ancestor to provide a service at. */
 @Injectable({ providedIn: 'root' })
 export class DropzoneRegistry {
-  private readonly zones = new Set<VxDropzone>();
+  private readonly zones = new Set<VxDropzone<any>>();
 
   /** Adds the zone and returns the function that removes it. */
-  public add(zone: VxDropzone): () => void {
+  public add(zone: VxDropzone<any>): () => void {
     this.zones.add(zone);
 
     return () => this.zones.delete(zone);
   }
 
-  /** The flow that gets a node placed without a pointer. */
-  public first(): VxDropzone | undefined {
-    return this.zones.values().next().value;
+  /** The flow that gets a node placed without a pointer; not one in a hidden tab. */
+  public firstVisible(): VxDropzone | undefined {
+    return [...this.zones].find(({ element }) => element.offsetWidth > 0);
   }
 
   /** The zone whose canvas is on top at the client position. A panel over the canvas, such as a palette, is not it. */
