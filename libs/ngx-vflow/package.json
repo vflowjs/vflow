@@ -18,8 +18,8 @@
     "directory": "libs/ngx-vflow"
   },
   "peerDependencies": {
-    "@angular/common": "^20.0.0 || ^21.0.0 || ^22.0.0",
-    "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/common": ">=20.0.0",
+    "@angular/core": ">=20.0.0",
     "rxjs": "^7.4.0"
   },
   "dependencies": {

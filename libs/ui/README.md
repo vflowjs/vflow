@@ -1,6 +1,6 @@
 # @vflow/ui
 
-Optional, directive-first design-system primitives for ngx-vflow. Requires Angular 20, 21 or 22.
+Optional, directive-first design-system primitives for ngx-vflow. Requires Angular 20 or later.
 It is not published as a package: `@vflow/cli` copies these sources and their tokens into your workspace.
 
 Import individual directives or the `Vui` array from `@vflow/ui` into your standalone

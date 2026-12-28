@@ -11,7 +11,7 @@ This page lists every breaking change between ngx-vflow 2.7 and 3.0. Take the st
 
 Every application goes through these steps. The sections below hold the details.
 
-1. Update the packages. `ngx-vflow` 3 needs Angular 20 or later (`@angular/core` and `@angular/common` 20, 21 or 22) and `rxjs` 7.4 or later. Remove `d3-zoom`, `d3-drag`, `d3-selection` and their `@types/*` packages unless
+1. Update the packages. `ngx-vflow` 3 needs Angular 20 or later and `rxjs` 7.4 or later. Remove `d3-zoom`, `d3-drag`, `d3-selection` and their `@types/*` packages unless
    the application imports them itself: gestures run on Pointer Events.
 2. Give `vflow` a size in CSS. v2 drew a 400 × 400 flow without `[view]`. v3 fills its parent
    (`width: 100%; height: 100%`), so a parent without a height gives a flow 0 px high. See [vflow inputs](#vflow-inputs).
