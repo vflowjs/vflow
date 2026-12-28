@@ -9,12 +9,11 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Point, StaticNode } from 'ngx-vflow';
+import { Point } from 'ngx-vflow';
 import { DropzoneRegistry } from './dropzone-registry.service';
+import type { VxNodeDraft } from './dropzone.directive';
 import { NodeDrag } from './node-drag';
-
-/** A node without what the drop decides: its id, its point and its parent. */
-export type VxNodeDraft<T = any> = Omit<StaticNode<T>, 'id' | 'point' | 'parentId'>;
+import { createPreview } from './preview';
 
 /** Creates the draft of each drag anew, for data of its own; it may also choose the id of the node. */
 export type VxNodeFactory<T = any> = () => VxNodeDraft<T> & { id?: string };
@@ -39,8 +38,8 @@ const DRAG_THRESHOLD = 3;
     role: 'button',
     '[attr.tabindex]': 'vxDraggable() ? 0 : null',
     '[attr.aria-disabled]': 'vxDraggable() ? null : true',
-    '[attr.data-vx-dragging]': "dragging() ? '' : null",
-    '[style.cursor]': "vxDraggable() ? (dragging() ? 'grabbing' : 'grab') : null",
+    '[attr.data-vx-dragging]': "drag() ? '' : null",
+    '[style.cursor]': "vxDraggable() ? (drag() ? 'grabbing' : 'grab') : null",
     '[style.touch-action]': "vxDraggable() ? 'none' : null",
     '[style.user-select]': "vxDraggable() ? 'none' : null",
     '(pointerdown)': 'press($event)',
@@ -64,22 +63,19 @@ export class VxDraggable {
    */
   public readonly vxDragPreview = input<TemplateRef<{ $implicit: any }> | null>(null);
 
-  /** Whether the element is being dragged; also the `data-vx-dragging` attribute. */
-  protected readonly dragging = signal(false);
-
   /** Removes the listeners of the press being followed; `null` between presses. */
   private gesture: AbortController | null = null;
-  /** The drag of that press, once it moved beyond the threshold. */
-  private drag: NodeDrag | null = null;
+  /** The drag of that press: from the move beyond the threshold to the drop or the cancellation. */
+  protected readonly drag = signal<NodeDrag | null>(null);
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.cancel());
+    inject(DestroyRef).onDestroy(() => this.endPress());
   }
 
   /** Places the node in the middle of the flow without a drag, for example on a click. */
   public place(): void {
     const zone = this.registry.first();
-    if (zone) void this.createDrag({ x: 0.5, y: 0.5 })?.dropInCenter(zone);
+    if (zone) this.createDrag({ x: 0.5, y: 0.5 })?.dropInCenter(zone);
   }
 
   protected press(press: PointerEvent): void {
@@ -95,32 +91,37 @@ export class VxDraggable {
         capture: true,
         signal,
       });
+    let dragged = false;
 
     follow('pointermove', (event) => {
       // The button was released where the page could not see it.
-      if (event.pointerType === 'mouse' && !event.buttons) return this.cancel();
+      if (event.pointerType === 'mouse' && !event.buttons) return this.endPress();
       const distance = Math.hypot(event.clientX - press.clientX, event.clientY - press.clientY);
-      if (!this.drag && distance > DRAG_THRESHOLD) this.start(press);
-      this.drag?.moveTo({ x: event.clientX, y: event.clientY });
+      if (!dragged && distance > DRAG_THRESHOLD) {
+        dragged = true;
+        this.startDrag(press);
+      }
+      this.moveTo(event);
     });
     follow('pointerup', (event) => {
-      const drag = this.drag;
-      this.stop();
-      if (!drag) return;
-      drag.moveTo({ x: event.clientX, y: event.clientY });
-      void drag.drop();
-      suppressNextClick(view);
+      this.moveTo(event);
+      void this.drag()?.drop();
+      this.drag.set(null);
+      this.endPress();
+      // Also after Escape: the click would be one more node from `place()`.
+      if (dragged) suppressNextClick(view);
     });
-    follow('pointercancel', () => this.cancel());
-    view.addEventListener('blur', () => this.cancel(), { signal });
+    follow('pointercancel', () => this.endPress());
+    // The press goes on without the drag, up to its release.
+    view.addEventListener('blur', () => this.cancelDrag(), { signal });
     view.addEventListener(
       'keydown',
       (event) => {
-        if (event.key !== 'Escape' || !this.drag) return;
+        if (event.key !== 'Escape' || !this.drag()) return;
         // The key belongs to the drag, not to a dialog around the palette.
         event.preventDefault();
         event.stopPropagation();
-        this.cancel();
+        this.cancelDrag();
       },
       { capture: true, signal },
     );
@@ -133,33 +134,35 @@ export class VxDraggable {
     this.place();
   }
 
-  private start(press: PointerEvent): void {
+  private startDrag(press: PointerEvent): void {
     const { left, top, width, height } = this.element.getBoundingClientRect();
-    this.drag = this.createDrag({ x: (press.clientX - left) / width, y: (press.clientY - top) / height });
-    if (!this.drag) return;
-
-    this.dragging.set(true);
+    this.drag.set(
+      this.createDrag({
+        x: (press.clientX - left) / width,
+        y: (press.clientY - top) / height,
+      }),
+    );
     try {
-      // The drag goes on over an iframe and outside the window.
+      // The drag goes on over an iframe and outside the window; the browser releases the pointer with the button.
       this.element.setPointerCapture(press.pointerId);
-      this.gesture?.signal.addEventListener('abort', () => {
-        if (this.element.hasPointerCapture(press.pointerId)) this.element.releasePointerCapture(press.pointerId);
-      });
     } catch {
       // A synthetic pointer cannot be captured.
     }
   }
 
-  private cancel(): void {
-    this.drag?.destroy();
-    this.stop();
+  private moveTo({ clientX: x, clientY: y }: PointerEvent): void {
+    this.drag()?.moveTo({ x, y }, this.registry.at({ x, y }));
   }
 
-  private stop(): void {
+  private cancelDrag(): void {
+    this.drag()?.destroy();
+    this.drag.set(null);
+  }
+
+  private endPress(): void {
+    this.cancelDrag();
     this.gesture?.abort();
     this.gesture = null;
-    this.drag = null;
-    this.dragging.set(false);
   }
 
   private createDrag(grab: Point): NodeDrag | null {
@@ -167,24 +170,18 @@ export class VxDraggable {
     if (!node) return null;
 
     const draft: ReturnType<VxNodeFactory> = typeof node === 'function' ? node() : node;
-    return new NodeDrag({
-      draft: { ...draft, id: draft.id ?? createId() },
-      source: this.element,
-      template: this.vxDragPreview(),
-      viewContainer: this.viewContainer,
-      injector: this.injector,
-      grab,
-      zoneAt: (point) => this.registry.at(point),
-    });
+    const identified = { ...draft, id: draft.id ?? createId() };
+    const preview = createPreview(this.element, this.vxDragPreview(), identified, this.viewContainer);
+    return new NodeDrag(identified, preview, grab, this.injector);
   }
 }
 
 /** Random, 128 bits. `crypto.randomUUID()` does not exist on a page served over plain HTTP. */
 function createId(): string {
-  return Array.from(crypto.getRandomValues(new Uint32Array(4)), (part) => part.toString(16).padStart(8, '0')).join('');
+  return crypto.getRandomValues(new Uint32Array(4)).join('-');
 }
 
-/** Swallows the click the browser dispatches after a mouse drag: it would be one more node from `place()`. */
+/** Swallows the click the browser dispatches after a mouse drag. */
 function suppressNextClick(view: Window): void {
   const swallow = (event: Event) => {
     event.preventDefault();

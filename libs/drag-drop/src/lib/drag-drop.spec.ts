@@ -70,14 +70,22 @@ class CardComponent {}
 })
 class HostComponent {
   readonly flow = viewChild.required<VflowComponent>(VflowComponent);
-  readonly source = signal<VxNodeDraft | VxNodeFactory | null>({ data: { text: 'New' } });
+  readonly source = signal<VxNodeDraft | VxNodeFactory | null>({
+    data: { text: 'New' },
+  });
   readonly ownPreview = signal(false);
   readonly paletteShown = signal(true);
   readonly secondShown = signal(false);
   readonly snapGrid = signal<[number, number]>([1, 1]);
   readonly nodes = signal<Node<any>[]>(
     createNodes<any>([
-      { id: 'group', point: { x: 250, y: 200 }, width: 200, height: 150, data: { group: true } },
+      {
+        id: 'group',
+        point: { x: 250, y: 200 },
+        width: 200,
+        height: 150,
+        data: { group: true },
+      },
       { id: 'a', point: { x: 20, y: 300 }, data: { text: 'A' } },
     ]),
   );
@@ -162,7 +170,12 @@ describe('drag and drop', () => {
       expect(drawn().textContent!.trim()).toBe('Item');
       expect(getComputedStyle(drawn()).visibility).toBe('visible');
       // The press was at a quarter of the width and of the height of the item.
-      expectSameBox(box(drawn()), { left: 100 - 25, top: 150 - 10, width: 100, height: 40 });
+      expectSameBox(box(drawn()), {
+        left: 100 - 25,
+        top: 150 - 10,
+        width: 100,
+        height: 40,
+      });
       expect(item().hasAttribute('data-vx-dragging')).toBe(true);
       expect(root.querySelectorAll('#inner')).toHaveLength(1);
     });
@@ -170,7 +183,12 @@ describe('drag and drop', () => {
     it('takes the zoom of the flow over the canvas and gives it up outside', async () => {
       await host.flow().zoomTo(0.5);
       await dragTo({ x: 400, y: 100 });
-      expectSameBox(box(drawn()), { left: 387.5, top: 95, width: 50, height: 20 });
+      expectSameBox(box(drawn()), {
+        left: 387.5,
+        top: 95,
+        width: 50,
+        height: 20,
+      });
 
       dispatchPointer(window, 'pointermove', { x: 100, y: 150 });
       await finishAnimations();
@@ -182,7 +200,12 @@ describe('drag and drop', () => {
       await host.flow().zoomTo(2);
       await finishAnimations();
 
-      expectSameBox(box(drawn()), { left: 350, top: 80, width: 200, height: 80 });
+      expectSameBox(box(drawn()), {
+        left: 350,
+        top: 80,
+        width: 200,
+        height: 80,
+      });
     });
 
     it('is in the top layer, where nothing clips it, and is not a node of the flow', async () => {
@@ -197,7 +220,12 @@ describe('drag and drop', () => {
       await dragTo({ x: 100, y: 150 });
 
       expect(preview()!.textContent!.trim()).toBe('own New');
-      expectSameBox(box(drawn()), { left: 70, top: 135, width: 120, height: 60 });
+      expectSameBox(box(drawn()), {
+        left: 70,
+        top: 135,
+        width: 120,
+        height: 60,
+      });
 
       preview()!.querySelector<HTMLElement>('.own')!.style.width = '200px';
       await settle();
@@ -244,6 +272,21 @@ describe('drag and drop', () => {
       expect(preview()).toBeNull();
     });
 
+    it('keeps the preview until a lazy component is loaded', async () => {
+      host.source.set({
+        component: () => new Promise<typeof CardComponent>((resolve) => setTimeout(() => resolve(CardComponent), 150)),
+      });
+      await dragTo({ x: 400, y: 100 });
+      release({ x: 400, y: 100 });
+
+      for (let i = 0; i < 20; i++) {
+        const drawn = [root.querySelector(`[data-v-node="${added().id}"] .card`), preview()];
+        expect(drawn.some((element) => element && getComputedStyle(element).visibility === 'visible')).toBe(true);
+        await frame();
+      }
+      expect(preview()).toBeNull();
+    });
+
     it('lands on the snap grid, where the preview already is', async () => {
       host.snapGrid.set([50, 50]);
       host.ownPreview.set(true);
@@ -270,7 +313,10 @@ describe('drag and drop', () => {
 
     it('describes each node anew with a factory, which may choose the id', async () => {
       let count = 0;
-      host.source.set(() => ({ id: `made-${++count}`, data: { text: `Node ${count}` } }));
+      host.source.set(() => ({
+        id: `made-${++count}`,
+        data: { text: `Node ${count}` },
+      }));
 
       for (const x of [300, 400]) {
         await dragTo({ x, y: 100 });
@@ -381,7 +427,12 @@ describe('drag and drop', () => {
   it('cancels when the button was released out of sight', async () => {
     await dragTo({ x: 400, y: 100 });
     window.dispatchEvent(
-      new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', clientX: 410, buttons: 0 }),
+      new PointerEvent('pointermove', {
+        pointerId: 1,
+        pointerType: 'mouse',
+        clientX: 410,
+        buttons: 0,
+      }),
     );
 
     expect(preview()).toBeNull();
@@ -414,9 +465,48 @@ describe('drag and drop', () => {
     expect(item().hasAttribute('tabindex')).toBe(false);
   });
 
+  it('swallows the click of a release after Escape', async () => {
+    await dragTo({ x: 60, y: 45 });
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(preview()).toBeNull();
+    dispatchPointer(window, 'pointermove', { x: 90, y: 45 });
+    expect(preview()).toBeNull();
+    release({ x: 60, y: 45 });
+    item().click();
+    expect(host.clicks).toBe(0);
+    await settle();
+    item().click();
+    expect(host.clicks).toBe(1);
+  });
+
+  it('ends the drag when the window loses the focus', async () => {
+    await dragTo({ x: 100, y: 150 });
+    window.dispatchEvent(new Event('blur'));
+    expect(preview()).toBeNull();
+  });
+
+  it('lands where the preview was after a zoom under a still pointer, on the snap grid too', async () => {
+    host.snapGrid.set([50, 50]);
+    await host.flow().setViewport({ x: 13, y: 7, zoom: 0.5 });
+    host.ownPreview.set(true);
+    await dragTo({ x: 400, y: 100 });
+    await host.flow().setViewport({ x: 33, y: 27, zoom: 0.8 });
+    await finishAnimations();
+    const before = box(preview()!.querySelector('.own')!);
+    release({ x: 400, y: 100 });
+    await settle();
+    expectSameBox(box(nodeElement(added().id).querySelector('.box')!), before);
+  });
+
   describe('without a drag', () => {
     const enter = (target: Element) =>
-      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
 
     it('places the node in the middle of the flow with Enter, each beside the last one', async () => {
       enter(item());
