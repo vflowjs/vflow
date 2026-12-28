@@ -1,4 +1,4 @@
-import { DestroyRef, Directive, inject, input } from '@angular/core';
+import { DestroyRef, Directive, booleanAttribute, inject, input } from '@angular/core';
 import { Node, Rect, VflowComponent } from 'ngx-vflow';
 
 /** Space kept between the children and the sides of their parent, in flow units: one value or one per side. */
@@ -40,7 +40,7 @@ export class VxAutoSize {
    * Whether a parent also shrinks, so it always fits its children: from the first paint, and on every frame of a drag,
    * so nothing jumps when the drag ends. A parent only grows by default.
    */
-  public readonly vxAutoSizeShrink = input(false);
+  public readonly vxAutoSizeShrink = input(false, { transform: booleanAttribute });
 
   constructor() {
     const subscriptions = [
