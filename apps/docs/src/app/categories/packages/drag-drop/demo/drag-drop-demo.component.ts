@@ -20,9 +20,9 @@ import { Connection, Vflow, addEdges, addNodes, createEdges, createNodes } from 
           <div
             vuiNode
             class="grid h-12.5 w-25 place-items-center text-[13px]"
+            vxPlaceOnClick
             [vxDraggable]="{ data: { text: kind } }"
-            [vxDragPreview]="ownPreview() ? preview : null"
-            [vxPlaceOnClick]="true">
+            [vxDragPreview]="ownPreview() ? preview : null">
             {{ kind }}
           </div>
         }

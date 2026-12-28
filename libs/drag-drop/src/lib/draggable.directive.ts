@@ -5,6 +5,7 @@ import {
   Injector,
   TemplateRef,
   ViewContainerRef,
+  booleanAttribute,
   inject,
   input,
   signal,
@@ -74,7 +75,7 @@ export class VxDraggable {
    * Whether a click places the node in the middle of the flow, as Enter and Space do. Off by default; turn it on for
    * people who cannot drag, unless a click does something else.
    */
-  public readonly vxPlaceOnClick = input(false);
+  public readonly vxPlaceOnClick = input(false, { transform: booleanAttribute });
 
   /** Removes the listeners of the press being followed; `null` between presses. */
   private gesture: AbortController | null = null;

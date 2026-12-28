@@ -95,7 +95,7 @@ An item is also a button, for people who cannot drag: Enter or Space places its 
 A click does nothing by default, so it is free for a job of its own, such as showing a description. To place the node with it too, turn on `vxPlaceOnClick`:
 
 ```html
-<div [vxDraggable]="database" [vxPlaceOnClick]="true">Database</div>
+<div [vxDraggable]="database" vxPlaceOnClick>Database</div>
 ```
 
 Turn it on unless you use the click yourself: some people have no keys at hand and cannot drag, and a screen reader may press a button with a click. A click that ends a drag does not count.

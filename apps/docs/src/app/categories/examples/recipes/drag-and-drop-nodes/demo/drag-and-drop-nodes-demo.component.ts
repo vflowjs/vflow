@@ -35,8 +35,8 @@ const isGroup = (node: PaletteNode) => node.data?.().type === 'group';
         <div
           vuiNode
           class="grid h-12.5 w-25 place-items-center text-[13px]"
-          [vxDraggable]="{ data: { text: kind } }"
-          [vxPlaceOnClick]="true">
+          vxPlaceOnClick
+          [vxDraggable]="{ data: { text: kind } }">
           {{ kind }}
         </div>
       }

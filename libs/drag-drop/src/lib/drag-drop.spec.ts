@@ -70,7 +70,7 @@ class CardComponent {}
       <div style="position: absolute; left: 0; top: 420px; width: 300px; height: 150px">
         <vflow vxDropzone class="second" [nodes]="secondNodes()" (vxDrop)="addToSecond($event)">
           <div *vNode class="other" style="width: 50px; height: 50px"></div>
-          <div vPanel="top-left" class="own-item" [vxDraggable]="source()" [vxPlaceOnClick]="true">Own</div>
+          <div vPanel="top-left" class="own-item" [vxDraggable]="source()" vxPlaceOnClick>Own</div>
         </vflow>
       </div>
     }
