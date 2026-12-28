@@ -47,7 +47,7 @@ The palette may be anywhere on the page, also in a [panel](/docs/viewport/panel)
 The node gets a random `id`. An item that may be used only once can name its own:
 
 ```html
-<div [vxDraggable]="isUsed(table) ? null : { id: table.id, data: table }">{% raw %}{{ table.name }}{% endraw %}</div>
+<div [vxDraggable]="isUsed('orders') ? null : { id: 'orders', data: { text: 'Orders' } }">Orders</div>
 ```
 
 Nodes made from one object share its `data` value. When each node needs data of its own, such as signals inside the data, pass a function. It runs once for each new node, when its drag starts, and it may choose the id too:
