@@ -24,13 +24,21 @@ class CardComponent {}
         style="position: absolute; left: 10px; top: 20px; width: 100px; height: 40px"
         [vxDraggable]="source()"
         [vxDragPreview]="ownPreview() ? preview : null"
+        [vxPlaceOnClick]="placeOnClick()"
         (click)="clicks = clicks + 1">
         Item
         <input id="inner" class="inner" style="width: 20px" />
       </div>
       <div class="scrolling" style="touch-action: pan-y" [vxDraggable]="source()"></div>
       <button class="add" style="position: absolute; top: 80px" (click)="item.place()">Add</button>
-      <button class="native" style="position: absolute; top: 110px" [vxDraggable]="source()">Native</button>
+      <button
+        class="native"
+        style="position: absolute; top: 110px"
+        [vxDraggable]="source()"
+        [vxPlaceOnClick]="placeOnClick()"
+        (click)="clicks = clicks + 1">
+        Native
+      </button>
     }
     <ng-template #preview let-draft>
       <div class="own" style="width: 120px; height: 60px">own {{ draft.data.text }}</div>
@@ -76,6 +84,7 @@ class HostComponent {
     data: { text: 'New' },
   });
   readonly ownPreview = signal(false);
+  readonly placeOnClick = signal(true);
   readonly paletteShown = signal(true);
   readonly secondShown = signal(false);
   readonly mainHidden = signal(false);
@@ -535,6 +544,24 @@ describe('drag and drop', () => {
       expect(host.drops).toHaveLength(1);
       await userEvent.keyboard(' ');
       expect(host.drops).toHaveLength(2);
+    });
+
+    it('leaves the click to the application with vxPlaceOnClick off, but not the keys', async () => {
+      host.placeOnClick.set(false);
+      await settle();
+      const native = root.querySelector<HTMLElement>('.native')!;
+      item().click();
+      native.click();
+      expect(host.clicks).toBe(2);
+      expect(host.drops).toHaveLength(0);
+
+      enter(item());
+      expect(host.drops).toHaveLength(1);
+      native.focus();
+      await userEvent.keyboard('{Enter}');
+      await userEvent.keyboard(' ');
+      expect(host.drops).toHaveLength(3);
+      expect(host.clicks).toBe(2);
     });
 
     it('takes the id of the draft', () => {

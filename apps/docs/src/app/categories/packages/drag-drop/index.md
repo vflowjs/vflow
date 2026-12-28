@@ -92,6 +92,12 @@ The [Drag and drop nodes](/examples/recipes/drag-and-drop-nodes) recipe does it 
 
 An item is also a button, for people who cannot drag: a click, Enter or Space places its node in the middle of the flow. A click that ends a drag does not count, and a button or a field inside the item keeps its own clicks and keys. Escape cancels a drag.
 
+When a click has another job, such as showing a description, turn it off with `vxPlaceOnClick`. Enter and Space still place the node:
+
+```html
+<div [vxDraggable]="database" [vxPlaceOnClick]="false" (click)="describe('database')">Database</div>
+```
+
 To place the node from somewhere else, call `place()`:
 
 ```html
@@ -107,6 +113,7 @@ The node goes to the flow the item is in, for example in a [panel](/docs/viewpor
 | ------------------ | ------------------------------------------------------------------------ |
 | `vxDraggable`      | The node to create, a function that returns it, or `null` to turn it off |
 | `vxDragPreview`    | `TemplateRef` that draws the preview instead of a copy of the item       |
+| `vxPlaceOnClick`   | Whether a click places the node; `true` by default                       |
 | `place()`          | Places the node in the middle of the flow                                |
 | `data-vx-dragging` | Attribute of the item while it is dragged                                |
 

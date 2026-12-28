@@ -70,6 +70,12 @@ export class VxDraggable {
    */
   public readonly vxDragPreview = input<TemplateRef<{ $implicit: any }> | null>(null);
 
+  /**
+   * Whether a click places the node in the middle of the flow. Turn it off when a click does something else, such as
+   * showing a description; Enter and Space still place the node.
+   */
+  public readonly vxPlaceOnClick = input(true);
+
   /** Removes the listeners of the press being followed; `null` between presses. */
   private gesture: AbortController | null = null;
   /** The drag of that press: from the move beyond the threshold to the drop or the cancellation. */
@@ -138,14 +144,17 @@ export class VxDraggable {
   }
 
   protected placeByClick(event: Event): void {
+    if (!this.vxPlaceOnClick()) return;
     const control = (event.target as Element).closest(CONTROLS);
     if (control && control !== this.element && this.element.contains(control)) return;
     this.place();
   }
 
   protected placeByKey(event: Event): void {
-    // Not the key of a control inside the element. A native button turns its keys into clicks itself.
-    if (event.target !== this.element || !this.vxDraggable() || this.element.matches('button')) return;
+    // Not the key of a control inside the element.
+    if (event.target !== this.element || !this.vxDraggable()) return;
+    // A native button turns its keys into clicks itself.
+    if (this.vxPlaceOnClick() && this.element.matches('button')) return;
     // Space would scroll the palette, and Enter would click a link.
     event.preventDefault();
     if (!(event as KeyboardEvent).repeat) this.place();
