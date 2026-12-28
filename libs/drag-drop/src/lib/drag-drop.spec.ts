@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ErrorHandler, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Node, Vflow, VflowComponent, addNodes, createNodes } from 'ngx-vflow';
 import { page, userEvent } from 'vitest/browser';
@@ -105,14 +105,21 @@ class HostComponent {
   readonly isGroup = (node: Node<any>) => !!node.data?.().group;
   readonly drops: Node<any>[] = [];
   accepts = true;
+  /** Creates the node like a server: later, with an id of its own. */
+  create: ((node: Node<any>) => Promise<Node<any>>) | null = null;
   clicks = 0;
 
-  add({ node }: NodeDropEvent) {
+  add({ node, waitFor }: NodeDropEvent) {
     this.drops.push(node);
+    if (this.create)
+      return waitFor(this.create(node).then((created) => this.nodes.update((nodes) => addNodes([created], { nodes }))));
     if (this.accepts) this.nodes.update((nodes) => addNodes([node], { nodes }));
   }
 
-  addToSecond({ node }: NodeDropEvent) {
+  secondWaits = false;
+
+  addToSecond({ node, waitFor }: NodeDropEvent) {
+    if (this.secondWaits) return waitFor(new Promise(() => {}));
     this.secondNodes.update((nodes) => addNodes([node], { nodes }));
   }
 }
@@ -359,6 +366,59 @@ describe('drag and drop', () => {
       await settle();
 
       expect(host.drops).toHaveLength(1);
+      expect(preview()).toBeNull();
+    });
+
+    describe('while the application waits for a server', () => {
+      let answer: { resolve: (id: string) => void; reject: (error: Error) => void };
+
+      beforeEach(async () => {
+        host.create = (node) =>
+          new Promise<string>((resolve, reject) => (answer = { resolve, reject })).then((id) => ({ ...node, id }));
+        host.ownPreview.set(true);
+        await dragTo({ x: 400, y: 100 });
+        release({ x: 400, y: 100 });
+        await settle(10);
+      });
+
+      it('keeps the preview at the place of the node, through a zoom too, until the node is shown', async () => {
+        await host.flow().setViewport({ x: 30, y: 20, zoom: 0.5 });
+        await settle();
+        const before = box(preview()!.querySelector('.own')!);
+
+        answer.resolve('from-server');
+        for (let i = 0; i < 6; i++) {
+          const drawn = [root.querySelector('[data-v-node="from-server"] .box'), preview()];
+          expect(drawn.some((element) => element && getComputedStyle(element).visibility === 'visible')).toBe(true);
+          await frame();
+        }
+
+        expect(preview()).toBeNull();
+        expectSameBox(box(nodeElement('from-server').querySelector('.box')!), before);
+      });
+
+      it('removes the preview and reports the error when the server refuses', async () => {
+        const handleError = vi.spyOn(TestBed.inject(ErrorHandler), 'handleError').mockImplementation(() => {});
+        const error = new Error('refused');
+        answer.reject(error);
+        await settle();
+
+        expect(preview()).toBeNull();
+        expect(handleError).toHaveBeenCalledWith(error);
+      });
+    });
+
+    it('removes the preview when the flow goes away while the application waits', async () => {
+      host.secondWaits = true;
+      host.secondShown.set(true);
+      await settle();
+      await dragTo({ x: 150, y: 500 });
+      release({ x: 150, y: 500 });
+      await settle();
+      expect(preview()).not.toBeNull();
+
+      host.secondShown.set(false);
+      await settle();
       expect(preview()).toBeNull();
     });
 

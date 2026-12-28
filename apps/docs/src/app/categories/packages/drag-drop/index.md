@@ -56,6 +56,17 @@ Nodes made from one object share its `data` value. When each node needs data of 
 readonly database = () => ({ id: this.nextId(), component: DatabaseNode, data: { rows: signal([]) } });
 ```
 
+The function returns the node at once: the preview needs it when the drag starts. Data that has to be loaded goes into a signal of the node, which fills it later:
+
+```ts
+readonly database = () => {
+  const rows = signal<Row[]>([]);
+  this.api.loadRows().then((loaded) => rows.set(loaded));
+
+  return { component: DatabaseNode, data: { rows } };
+};
+```
+
 ## The preview
 
 By default the preview is a copy of the item. Give the item the size of the node, as in the demo above, and the node takes its place without a jump.
@@ -88,6 +99,23 @@ readonly isGroup = (node: Node<Shape>) => node.data?.().type === 'group';
 
 The [Drag and drop nodes](/examples/recipes/drag-and-drop-nodes) recipe does it with a group that nodes can also leave.
 
+## Creating the node on a server
+
+The preview goes away when the handler adds no node. When the node comes from a server, pass the promise to `waitFor`. The preview then stays at its place until the promise settles and the node is shown:
+
+```ts
+add(event: NodeDropEvent) {
+  event.waitFor(this.create(event.node));
+}
+
+private async create(node: Node) {
+  const id = await this.api.create(toStaticNode(node));
+  this.nodes.update((nodes) => addNodes([{ ...node, id }], { nodes }));
+}
+```
+
+The node may get another id on the way, as here. If the promise rejects, the preview goes away and the error reaches the `ErrorHandler` of the application. Call `waitFor` in the handler itself, before any `await`. A node placed without a drag has no preview, so it just appears when it is added.
+
 ## Without dragging
 
 An item is also a button, for people who cannot drag: Enter or Space places its node in the middle of the flow. A button or a field inside the item keeps its own keys. Escape cancels a drag.
@@ -119,10 +147,10 @@ The node goes to the flow the item is in, for example in a [panel](/docs/viewpor
 | `place()`          | Places the node in the middle of the flow                                |
 | `data-vx-dragging` | Attribute of the item while it is dragged                                |
 
-| `vflow[vxDropzone]` |                                                                       |
-| ------------------- | --------------------------------------------------------------------- |
-| `vxDropParent`      | `(node: Node) => boolean`: which nodes take a dropped node as a child |
-| `(vxDrop)`          | `{ node }`, ready for the `nodes` array                               |
+| `vflow[vxDropzone]` |                                                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `vxDropParent`      | `(node: Node) => boolean`: which nodes take a dropped node as a child                                             |
+| `(vxDrop)`          | `{ node, waitFor }`: the node, ready for the `nodes` array, and a way to keep the preview until a promise settles |
 
 ## Good to know
 

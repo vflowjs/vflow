@@ -9,6 +9,7 @@ export class NodeDrag {
   private pointer: Point = { x: 0, y: 0 };
   /** Top-left corner of the node in flow space while it is over a zone. */
   private corner: Point = { x: 0, y: 0 };
+  private dropped = false;
   private scaleAnimation: Animation | undefined;
 
   /** Follows the pointer, the zoom, pan and snap grid of the flow under it, and the size of the preview. */
@@ -43,11 +44,10 @@ export class NodeDrag {
   public async drop(): Promise<void> {
     const zone = this.zone();
     if (zone) {
-      // From here on the preview stands still, whatever the application does with the viewport.
-      this.stopFollowing();
+      // From here on the preview keeps its place in the flow, whatever happens to the viewport.
+      this.dropped = true;
       this.scaleAnimation?.cancel();
-      zone.receive(this.draft, this.corner, this.pointer);
-      await zone.shown(this.draft.id);
+      await zone.receive(this.draft, this.corner, this.pointer);
     }
     this.destroy();
   }
@@ -62,18 +62,14 @@ export class NodeDrag {
       this.pointer = { x: this.pointer.x + 24, y: this.pointer.y + 24 };
       this.update();
     }
-    zone.receive(this.draft, this.corner);
+    void zone.receive(this.draft, this.corner);
     this.destroy();
   }
 
   public destroy(): void {
-    this.stopFollowing();
-    this.preview.destroy();
-  }
-
-  private stopFollowing(): void {
     this.follow.destroy();
     this.resizeObserver.disconnect();
+    this.preview.destroy();
   }
 
   /** Puts the preview under the pointer; over a flow, exactly where the node would be. */
@@ -88,12 +84,14 @@ export class NodeDrag {
 
     let held = this.pointer;
     if (flow) {
-      const { x, y } = flow.clientToFlowPosition(held);
-      const [gridX, gridY] = flow.settings.snapGrid();
-      this.corner = {
-        x: round(align(x - grab.x, gridX)),
-        y: round(align(y - grab.y, gridY)),
-      };
+      if (!this.dropped) {
+        const { x, y } = flow.clientToFlowPosition(held);
+        const [gridX, gridY] = flow.settings.snapGrid();
+        this.corner = {
+          x: round(align(x - grab.x, gridX)),
+          y: round(align(y - grab.y, gridY)),
+        };
+      }
       held = flow.flowToClientPosition({
         x: this.corner.x + grab.x,
         y: this.corner.y + grab.y,
