@@ -22,4 +22,4 @@ add({ node }: NodeDropEvent) {
 }
 ```
 
-See the [Drag and drop](https://www.ngx-vflow.org/packages/drag-drop) page for your own preview, groups and the keyboard. Requires `ngx-vflow` 3 and Angular 20 or later. Versions and releases are shared with `ngx-vflow`.
+See the [Drag and drop](https://www.ngx-vflow.org/packages/drag-drop) page for your own preview, groups and the keyboard. Requires `ngx-vflow` of the same version and Angular 20 or later: update them together.
