@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/spec",
+    "types": ["vitest/globals"],
+    // `vitest/browser` is an export of the package.
+    "moduleResolution": "bundler"
+  },
+  "include": ["**/*.spec.ts", "**/*.d.ts", "../test-setup/test-setup.ts"],
+  "exclude": ["dist", "node_modules"]
+}

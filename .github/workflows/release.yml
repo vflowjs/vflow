@@ -71,10 +71,15 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
           GITHUB_TOKEN: ${{ github.token }}
         run: pnpm nx release $VERSION --skip-publish --dry-run="$DRY_RUN"
-      # A snapshot leaves no commit, tag or release: its version goes into the built manifests only.
+      # A snapshot leaves no commit, tag or release: its version goes into the built manifests only, also as the
+      # `workspace:` peer on the core, which Nx resolves for a stable version.
       - name: Version of a snapshot
         if: env.TAG != 'latest'
-        run: for dir in libs/*/dist; do npm pkg set version="$VERSION" --prefix "$dir"; done
+        run: |
+          for dir in libs/*/dist; do
+            npm pkg set version="$VERSION" --prefix "$dir"
+            sed -i "s/\"workspace:[^\"]*\"/\"$VERSION\"/" "$dir/package.json"
+          done
       - name: Show the packages
         if: ${{ inputs.dry_run }}
         run: for dir in libs/*/dist; do npm pack --dry-run "./$dir"; done

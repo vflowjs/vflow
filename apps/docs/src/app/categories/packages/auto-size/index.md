@@ -26,6 +26,12 @@ Put the `vxAutoSize` directive on the flow:
 import { VxAutoSize } from '@vflow/auto-size';
 ```
 
+Parents only grow by default. Add `vxAutoSizeShrink` to let them shrink too:
+
+```html
+<vflow vxAutoSize vxAutoSizeShrink [nodes]="nodes" />
+```
+
 The directive fits the parents once when the flow is initialized, before the first paint, then reacts to the drag events and the size changes of the flow. It writes the `point`, `width` and `height` signals of the parents, as the resizer does. The graph state stays with the application.
 
 ## Inputs

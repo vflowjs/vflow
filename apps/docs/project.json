@@ -4,7 +4,7 @@
   "projectType": "application",
   "sourceRoot": "apps/docs/src",
   "prefix": "app",
-  "implicitDependencies": ["ngx-vflow", "routing", "auto-size", "layout"],
+  "implicitDependencies": ["ngx-vflow", "routing", "auto-size", "layout", "drag-drop"],
   "targets": {
     "libs": {
       "executor": "nx:run-commands",

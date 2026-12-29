@@ -67,6 +67,22 @@ class AutoSizeHostComponent {
   ]);
 }
 
+@Component({
+  template: `
+    <vflow vxAutoSize vxAutoSizeShrink [vxAutoSizePadding]="10" style="width: 600px; height: 400px" [nodes]="nodes">
+      <div *vNode style="width: 100px; height: 50px"></div>
+    </vflow>
+  `,
+  imports: [Vflow, VxAutoSize],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ShrinkAttributeComponent {
+  public readonly nodes = createNodes([
+    { id: 'group', point: { x: 100, y: 100 }, width: 300, height: 200 },
+    { id: 'child', point: { x: 50, y: 50 }, parentId: 'group', extent: null },
+  ]);
+}
+
 async function settle(fixture: { detectChanges(): void; whenStable(): Promise<unknown> }) {
   fixture.detectChanges();
   for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame);
@@ -255,6 +271,15 @@ describe('VxAutoSize', () => {
     expect(group.width!()).toBe(120);
     expect(group.height!()).toBe(70);
     expect(node(fixture, 'child').point()).toEqual({ x: 10, y: 10 });
+  });
+
+  it('shrinks with the bare attribute too', async () => {
+    const fixture = TestBed.createComponent(ShrinkAttributeComponent);
+    await settle(fixture);
+    const [group] = fixture.componentInstance.nodes;
+
+    expect(group.width!()).toBe(120);
+    expect(group.height!()).toBe(70);
   });
 
   it('takes the padding per side', async () => {

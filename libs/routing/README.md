@@ -17,4 +17,4 @@ const edges = createEdges([
 
 `avoidNodesCurve` is a `CurveFactory`: set it on an edge or on the connection preview. The nodes of the edge and their ancestors are never obstacles, so an edge inside a parent routes within it.
 
-See the [Routing](https://www.ngx-vflow.org/packages/routing) page for the options and limits. Requires `ngx-vflow` 3 and Angular 20, 21 or 22. Versions and releases are shared with `ngx-vflow`.
+See the [Routing](https://www.ngx-vflow.org/packages/routing) page for the options and limits. Requires `ngx-vflow` of the same version and Angular 20 or later: update them together.

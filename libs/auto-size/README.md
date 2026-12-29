@@ -14,4 +14,4 @@ npm i @vflow/auto-size
 import { VxAutoSize } from '@vflow/auto-size';
 ```
 
-A parent grows on the axes it sizes with its `width` and `height` signals; children that may leave it need `extent: null`. See the [Auto size](https://www.ngx-vflow.org/packages/auto-size) page for the inputs. Requires `ngx-vflow` 3 and Angular 20, 21 or 22. Versions and releases are shared with `ngx-vflow`.
+A parent grows on the axes it sizes with its `width` and `height` signals; children that may leave it need `extent: null`. See the [Auto size](https://www.ngx-vflow.org/packages/auto-size) page for the inputs. Requires `ngx-vflow` of the same version and Angular 20 or later: update them together.

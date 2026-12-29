@@ -18,14 +18,23 @@
     "directory": "libs/ngx-vflow"
   },
   "peerDependencies": {
-    "@angular/common": "^20.0.0 || ^21.0.0 || ^22.0.0",
-    "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0",
+    "@angular/common": ">=20.0.0",
+    "@angular/core": ">=20.0.0",
     "rxjs": "^7.4.0"
   },
   "dependencies": {
     "tslib": "^2.3.0"
   },
   "sideEffects": false,
+  "ng-update": {
+    "packageGroup": [
+      "ngx-vflow",
+      "@vflow/auto-size",
+      "@vflow/drag-drop",
+      "@vflow/layout",
+      "@vflow/routing"
+    ]
+  },
   "devDependencies": {
     "@angular/build": "catalog:libs",
     "@angular/common": "catalog:libs",

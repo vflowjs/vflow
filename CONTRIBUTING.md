@@ -6,7 +6,7 @@ Bugs and ideas go to [GitHub Issues](https://github.com/vflowjs/vflow/issues), q
 
 Use Node 24 (`nvm use`), pnpm (`corepack enable`) and `pnpm install`.
 
-- `libs/ngx-vflow`: engine; `libs/routing`, `libs/auto-size`, `libs/layout`: extension packages.
+- `libs/ngx-vflow`: engine; `libs/routing`, `libs/auto-size`, `libs/layout`, `libs/drag-drop`: extension packages.
 - `libs/ui`: optional `@vflow/ui` design system (Tailwind CSS 4).
 - `libs/cli`: `@vflow/cli`, the `ui` generator that copies `@vflow/ui` and the `agents` command.
 - `apps/docs`: NgDoc application; `apps/docs-e2e`: Playwright tests.
@@ -40,7 +40,7 @@ no Angular CLI workspace.
 
 ## Releasing
 
-`ngx-vflow`, `@vflow/cli`, `@vflow/routing`, `@vflow/layout` and `@vflow/auto-size` form one Nx Release group (the
+`ngx-vflow`, `@vflow/cli`, `@vflow/routing`, `@vflow/layout`, `@vflow/auto-size` and `@vflow/drag-drop` form one Nx Release group (the
 `release` project tag): they always share one version and one `v{version}` tag. Nx picks the bump from conventional
 commits since the last tag (`feat!:` or `BREAKING CHANGE:` is major). `@vflow/ui` is never published.
 

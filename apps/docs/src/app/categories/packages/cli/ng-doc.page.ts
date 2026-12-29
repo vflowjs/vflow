@@ -5,7 +5,7 @@ const CliPage: NgDocPage = {
   title: 'CLI',
   mdFile: './index.md',
   category: PackagesCategory,
-  order: 5,
+  order: 6,
 };
 
 export default CliPage;

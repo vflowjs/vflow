@@ -9,8 +9,8 @@
     "directory": "libs/ui"
   },
   "peerDependencies": {
-    "@angular/core": "^20.0.0 || ^21.0.0 || ^22.0.0",
-    "ngx-vflow": "^3.0.0-alpha.0"
+    "@angular/core": ">=20.0.0",
+    "ngx-vflow": "workspace:*"
   },
   "devDependencies": {
     "@angular/core": "catalog:libs",

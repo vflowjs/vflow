@@ -29,7 +29,10 @@
     "projectsRelationship": "fixed",
     "version": {
       "preVersionCommand": "pnpm nx run-many -t build -p tag:release --configuration production",
-      "manifestRootsToUpdate": ["{projectRoot}", "{projectRoot}/dist"],
+      "manifestRootsToUpdate": [
+        "{projectRoot}",
+        { "path": "{projectRoot}/dist", "preserveLocalDependencyProtocols": false }
+      ],
       "versionActionsOptions": {
         "skipLockFileUpdate": true
       },
